@@ -266,3 +266,59 @@ html, body {
 .btn-action:disabled { opacity: 0.45; cursor: not-allowed; }
 .unlock-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; background: rgba(0,0,0,0.4); border: 1px solid #594126; font-size: 11px; }
 .unlock-row.done { border-color: #4ade80; background: rgba(20, 60, 30, 0.35); }
+/* ===== ОКНО ПЕРСОНАЖ / МАГИЯ / РАНГ ===== */
+.char-layout { display: grid; grid-template-columns: 150px 1fr 210px; gap: 8px; flex: 1; overflow: hidden; min-height: 300px; }
+@media (max-width: 780px) { .char-layout { grid-template-columns: 1fr; } }
+.char-left, .char-center, .char-right { background: rgba(0,0,0,0.4); border: 1px solid #6b4c26; border-radius: 8px; padding: 6px; overflow-y: auto; }
+.cl-title { text-align: center; color: #ffd700; font-weight: bold; font-size: 11px; margin-bottom: 5px; }
+.pt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.pt-card { background: linear-gradient(180deg, #2b1d14, #140d09); border: 2px solid #7d5c2c; border-radius: 6px; padding: 3px; text-align: center; cursor: pointer; position: relative; }
+.pt-card:hover { border-color: #ffd700; }
+.pt-card.pt-active { border-color: #4ade80; box-shadow: 0 0 8px rgba(74,222,128,0.4); }
+.pt-thumb { height: 42px; border-radius: 4px; background: radial-gradient(circle, rgba(255,215,0,0.18), rgba(20,25,45,0.9)); display: flex; align-items: center; justify-content: center; font-size: 22px; position: relative; overflow: hidden; }
+.pt-thumb img { height: 100%; width: 100%; object-fit: contain; }
+.pt-name { font-size: 8.5px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-battle { position: absolute; top: 1px; left: 1px; background: #14532d; border: 1px solid #4ade80; color: #8ef542; font-size: 7px; padding: 0 3px; border-radius: 3px; }
+.cc-art { height: 130px; border-radius: 8px; border: 2px solid #c9973e; background: radial-gradient(circle, rgba(255,215,0,0.25), rgba(30,15,50,0.9)); display: flex; align-items: center; justify-content: center; font-size: 64px; overflow: hidden; }
+.cc-art img { max-height: 100%; max-width: 100%; object-fit: contain; }
+.cc-name { text-align: center; color: #ffd700; font-weight: bold; font-size: 14px; margin-top: 6px; }
+.cc-rank { text-align: center; font-size: 11px; color: #ccc; margin: 3px 0 8px; }
+.cc-desc { text-align: center; font-size: 10px; color: #aaa; margin-top: 8px; }
+.cr-stats { margin-bottom: 8px; }
+.stat-row { display: flex; justify-content: space-between; font-size: 11px; padding: 2px 4px; border-bottom: 1px dashed #4a3320; }
+.stat-row b { color: #8ef542; }
+.train-block { background: rgba(0,0,0,0.45); border: 1px solid #6b4c26; border-radius: 6px; padding: 6px; font-size: 10px; }
+.train-row { margin-bottom: 5px; }
+.train-bar { height: 10px; background: #1f1f24; border: 1px solid #555; border-radius: 5px; overflow: hidden; margin-top: 2px; }
+.train-fill { height: 100%; background: linear-gradient(90deg, #b45309, #facc15); transition: width 0.3s; }
+.mode-row { display: flex; gap: 8px; margin: 6px 0; align-items: center; }
+.mode-row label { display: flex; align-items: center; gap: 3px; cursor: pointer; }
+/* ===== МАГИЯ ===== */
+.skill-grid { display: flex; flex-direction: column; gap: 6px; }
+.sk-slot { background: linear-gradient(180deg, #241a2e, #120d17); border: 2px solid #7fd4ff; border-radius: 8px; padding: 6px; display: flex; align-items: center; gap: 8px; }
+.sk-slot.ult-slot { border-color: #ff5555; background: linear-gradient(180deg, #3b1220, #170a0e); }
+.sk-ico { width: 40px; height: 40px; border-radius: 6px; background: #0d0d1a; border: 1px solid #d4af37; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.sk-info { flex: 1; min-width: 0; }
+.sk-round { font-size: 8px; color: #80f3ff; text-transform: uppercase; }
+.sk-name { font-size: 11px; font-weight: bold; color: #fff; }
+.sk-dmg { font-size: 10px; color: #8ef542; }
+.spell-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.sp-card { background: rgba(0,0,0,0.5); border: 1px solid #6b4c26; border-radius: 6px; padding: 5px; font-size: 9.5px; cursor: pointer; text-align: center; }
+.sp-card:hover { border-color: #ffd700; }
+.sp-card.sp-learned { border-color: #4ade80; }
+.sp-card.sp-equipped { border-color: #00e5ff; box-shadow: 0 0 6px rgba(0,229,255,0.5); }
+.sp-ico { font-size: 20px; }
+/* ===== РАНГ / ПОВЫШЕНИЕ / ПОТЕНЦИАЛ ===== */
+.rank-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 660px) { .rank-cols { grid-template-columns: 1fr; } }
+.rank-col { background: rgba(0,0,0,0.45); border: 2px solid #6b4c26; border-radius: 8px; padding: 8px; }
+.rank-col.next-col { border-color: #b8860b; }
+.rank-letter { font-size: 40px; font-weight: 900; font-style: italic; text-align: center; text-shadow: 0 0 10px rgba(255,215,0,0.5); }
+.cond-row { display: flex; justify-content: space-between; font-size: 10px; padding: 2px 0; border-bottom: 1px dashed #4a3320; }
+.cond-ok { color: #5aff89; } .cond-bad { color: #ff8888; }
+.promo-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.promo-col { background: rgba(0,0,0,0.45); border: 1px solid #6b4c26; border-radius: 6px; padding: 6px; font-size: 10px; }
+.promo-col.after-col { border-color: #4ade80; }
+.pot-big { font-size: 26px; font-weight: 900; text-align: center; color: #ff5555; text-shadow: 0 0 10px rgba(255,60,60,0.8); }
+.pot-status { text-align: center; font-size: 14px; font-weight: bold; margin: 4px 0; }
+.pot-pending { background: rgba(0,80,40,0.35); border: 1px solid #4ade80; border-radius: 6px; padding: 6px; margin-top: 6px; text-align: center; }
