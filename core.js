@@ -22,12 +22,12 @@ const slotUnlockLvls = [1, 3, 5, 10, 15, 20];
 
 const levelMilestones = [
   { lvl: 1, title: 'Базовые системы', desc: 'Город, Рюкзак, Карта смены имени, Карты энергии, Шмот, Бой: Этап 1' },
-  { lvl: 2, title: '🍺 Таверна', desc: 'Найм за эмблемы (3+ страницы), Аукцион за золото, «Догадка» и Бар' },
+  { lvl: 2, title: '🍺 Таверна (Мира)', desc: 'Найм за эмблемы (3+ страницы), Аукцион за золото, «Догадка» и Бар' },
   { lvl: 3, title: '✡️ Слот отряда №2', desc: 'Можно поставить 2-го героя в пентаграмму' },
   { lvl: 4, title: '🏪 Магазин + Этап 2', desc: 'Покупки за золото и босс Вулкан' },
-  { lvl: 5, title: '✨ Прокачка Пентаграммы + Слот №3', desc: 'Усиление строя за серебро' },
+  { lvl: 5, title: '✨ Прокачка Пентаграммы + Слот №3 + Ранг', desc: 'Усиление строя, открытие окна Ранга' },
   { lvl: 6, title: '🏰 Гильдия «Хвост Феи»', desc: 'Вклад серебра в гильдию для роста БР' },
-  { lvl: 8, title: '💎 Ивенты за золото + Этап 3', desc: 'Клад Дракона, Призыв мага (ивент), Благословение и Гажил' },
+  { lvl: 8, title: '💎 Ивенты за золото + Магия + Этап 3', desc: 'Клад Дракона, Призыв мага, Благословение, Гажил и окно Магии' },
   { lvl: 10, title: '✡️ Слот отряда №4', desc: 'Расширение строя до 4 бойцов' },
   { lvl: 15, title: '🗼 Слот №5 + Райская башня (Этап 4)', desc: 'Босс Джерар и 5-й боец' },
   { lvl: 20, title: '★ ЦЕНТР ПЕНТАГРАММЫ (6-й боец)', desc: 'Открыт центральный круг (+25% урона)' },
@@ -57,7 +57,7 @@ function makeHeroCardItem(heroKey, qty = 1) {
   return {
     id: 'hero_' + heroKey, type: 'hero_card', heroKey: heroKey,
     name: `Карта: ${h.name} [${h.rank}]`, qty: qty, cls: `${h.cls} (Ранг ${h.rank})`,
-    skill: `Активируйте в Рюкзаке, чтобы перенести мага «${h.name}» во вкладку Персонажи и Строй 6! Повторная карта усиливает ★ (+БР).`,
+    skill: `Активируйте в Рюкзаке, чтобы перенести мага «${h.name}» во вкладку Персонажи и Строй! Повторная карта усиливает ★ (+БР).`,
     usable: 'Призвать в отряд'
   };
 }
@@ -73,58 +73,61 @@ function createAuctionState(heroObj) {
 }
 
 const defaultState = {
-nickname: 'Zeref', lvl: 1, exp: 0, nextExp: calcNextExp(1),
-gold: 50, silver: 500, br: 100, stamina: 100, lastEnergyAt: Date.now(),
-afkSeconds: 0, afkExp: 0, questWins: 0, dailyDone: false,
-gear: { weapon: 1, armor: 1, gem: 1 }, guild: { lvl: 1, xp: 0, nextXp: 200 },
-pentagramLvl: 1, tavernBuffTurns: 0, bossStage: 0,
-stones: { green: 60, blue: 10, purple: 0, gold: 0, red: 0 },
-ownedHeroes: ['zeref'], heroStars: { zeref: 1 }, heroBonusLvls: { zeref: 0 },
-squad: ['zeref', '', '', '', '', ''],
-auction: createAuctionState(getAuctionPool()[0]),
-// ===== НОВЫЕ ПОЛЯ: РАНГ / МАГИЯ / ТРЕНИРОВКИ / ПОТЕНЦИАЛ =====
-elementEnergy: 0, reputation: 0, rankIdx: 0, rankOrders: 0, rankDailyDate: '',
-crystals: 0, fruits: 1,
-mats: { storm: 0, tear: 0, heart: 0, core: 0 },
-heroTrain: {}, heroSkills: {}, heroPot: {}, heroPromoted: {},
-charSel: 'zeref', magicSel: 'zeref', rankSel: 'zeref', potSel: 'zeref',
-promoSel: null, trainMode: 'normal', magicCatTab: 'magic',
-items: [
-makeHeroCardItem('sherry', 1),
-{ id: 6, name: "Карта энергии", qty: 3, cls: "Особый ресурс", skill: "Прибавляет +50 энергии без лимита (хоть до 100 000+).", usable: "Пополнить (+50 ⚡)" },
-{ id: 5, name: "Карта смены имени", qty: 2, cls: "Особый предмет", skill: "Позволяет сменить игровой никнейм.", usable: "Сменить никнейм" },
-{ id: 2, name: "Камень магии", qty: 2, cls: "Материал", skill: "Даёт +60 БР при использовании.", usable: "Усилить (+60 БР)" },
-{ id: 3, name: "Свиток опыта", qty: 2, cls: "Расходник", skill: "Даёт +150 опыта герою.", usable: "Использовать (+150 опыта)" }
-]
+  nickname: 'Zeref', lvl: 1, exp: 0, nextExp: calcNextExp(1),
+  gold: 50, silver: 500, br: 100, stamina: 100, lastEnergyAt: Date.now(),
+  afkSeconds: 0, afkExp: 0, questWins: 0, dailyDone: false,
+  gear: { weapon: 1, armor: 1, gem: 1 }, guild: { lvl: 1, xp: 0, nextXp: 200 },
+  pentagramLvl: 1, tavernBuffTurns: 0, bossStage: 0,
+  stones: { green: 60, blue: 10, purple: 0, gold: 0, red: 0 },
+  ownedHeroes: ['zeref'], heroStars: { zeref: 1 }, heroBonusLvls: { zeref: 0 },
+  squad: ['zeref', '', '', '', '', ''],
+  auction: createAuctionState(getAuctionPool()[0]),
+  // ===== НОВЫЕ ПОЛЯ: РАНГ / МАГИЯ / ТРЕНИРОВКИ / ПОТЕНЦИАЛ =====
+  elementEnergy: 0, reputation: 0, rankIdx: 0, rankOrders: 0, rankDailyDate: '',
+  crystals: 0, fruits: 1,
+  mats: { storm: 0, tear: 0, heart: 0, core: 0 },
+  heroTrain: {}, heroSkills: {}, heroPot: {}, heroPromoted: {},
+  charSel: 'zeref', magicSel: 'zeref', rankSel: 'zeref', potSel: 'zeref',
+  promoSel: null, trainMode: 'normal', magicCatTab: 'magic',
+  items: [
+    makeHeroCardItem('sherry', 1),
+    { id: 6, name: "Карта энергии", qty: 3, cls: "Особый ресурс", skill: "Прибавляет +50 энергии без лимита (хоть до 100 000+).", usable: "Пополнить (+50 ⚡)" },
+    { id: 5, name: "Карта смены имени", qty: 2, cls: "Особый предмет", skill: "Позволяет сменить игровой никнейм.", usable: "Сменить никнейм" },
+    { id: 2, name: "Камень магии", qty: 2, cls: "Материал", skill: "Даёт +60 БР при использовании.", usable: "Усилить (+60 БР)" },
+    { id: 3, name: "Свиток опыта", qty: 2, cls: "Расходник", skill: "Даёт +150 опыта герою.", usable: "Использовать (+150 опыта)" }
+  ]
 };
 
 let state = JSON.parse(JSON.stringify(defaultState));
+
 try {
-const saved = localStorage.getItem(SAVE_V6);
-if (saved) {
-const parsed = JSON.parse(saved);
-state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
-state.gear = Object.assign({}, defaultState.gear, parsed.gear || {});
-state.guild = Object.assign({}, defaultState.guild, parsed.guild || {});
-state.stones = Object.assign({}, defaultState.stones, parsed.stones || {});
-state.mats = Object.assign({}, defaultState.mats, parsed.mats || {});
-state.heroStars = Object.assign({ zeref: 1 }, parsed.heroStars || {});
-state.heroBonusLvls = Object.assign({ zeref: 0 }, parsed.heroBonusLvls || {});
-state.heroTrain = Object.assign({}, parsed.heroTrain || {});
-state.heroSkills = Object.assign({}, parsed.heroSkills || {});
-state.heroPot = Object.assign({}, parsed.heroPot || {});
-state.heroPromoted = Object.assign({}, parsed.heroPromoted || {});
-state.auction = Object.assign({}, defaultState.auction, parsed.auction || {});
-if (!Array.isArray(state.ownedHeroes) || state.ownedHeroes.length === 0) state.ownedHeroes = ['zeref'];
-if (!Array.isArray(state.squad) || state.squad.length !== 6) state.squad = [...defaultState.squad];
-if (!state.lastEnergyAt) state.lastEnergyAt = Date.now();
-if (state.elementEnergy === undefined) state.elementEnergy = 0;
-if (state.reputation === undefined) state.reputation = 0;
-if (state.rankIdx === undefined) state.rankIdx = 0;
-if (state.crystals === undefined) state.crystals = 0;
-if (state.fruits === undefined) state.fruits = 1;
-state.nextExp = calcNextExp(state.lvl);
-}
+  const saved = localStorage.getItem(SAVE_V6);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+    state.gear = Object.assign({}, defaultState.gear, parsed.gear || {});
+    state.guild = Object.assign({}, defaultState.guild, parsed.guild || {});
+    state.stones = Object.assign({}, defaultState.stones, parsed.stones || {});
+    state.mats = Object.assign({}, defaultState.mats, parsed.mats || {});
+    state.heroStars = Object.assign({ zeref: 1 }, parsed.heroStars || {});
+    state.heroBonusLvls = Object.assign({ zeref: 0 }, parsed.heroBonusLvls || {});
+    state.heroTrain = Object.assign({}, parsed.heroTrain || {});
+    state.heroSkills = Object.assign({}, parsed.heroSkills || {});
+    state.heroPot = Object.assign({}, parsed.heroPot || {});
+    state.heroPromoted = Object.assign({}, parsed.heroPromoted || {});
+    state.auction = Object.assign({}, defaultState.auction, parsed.auction || {});
+    if (!Array.isArray(state.ownedHeroes) || state.ownedHeroes.length === 0) state.ownedHeroes = ['zeref'];
+    if (!Array.isArray(state.squad) || state.squad.length !== 6) state.squad = [...defaultState.squad];
+    if (!state.lastEnergyAt) state.lastEnergyAt = Date.now();
+    if (state.elementEnergy === undefined) state.elementEnergy = 0;
+    if (state.reputation === undefined) state.reputation = 0;
+    if (state.rankIdx === undefined) state.rankIdx = 0;
+    if (state.rankOrders === undefined) state.rankOrders = 0;
+    if (state.rankDailyDate === undefined) state.rankDailyDate = '';
+    if (state.crystals === undefined) state.crystals = 0;
+    if (state.fruits === undefined) state.fruits = 1;
+    state.nextExp = calcNextExp(state.lvl);
+  }
 } catch (e) {}
 
 function saveGame() { try { localStorage.setItem(SAVE_V6, JSON.stringify(state)); } catch (e) {} }
@@ -205,32 +208,31 @@ function updateHUD() {
   document.getElementById('ui-gold').textContent = state.gold;
   document.getElementById('ui-silver').textContent = state.silver;
   document.getElementById('ui-br').textContent = state.br;
-
   const stamBar = document.getElementById('ui-stam-bar');
   stamBar.classList.toggle('overcharged', state.stamina > 100);
   document.getElementById('ui-stam-fill').style.width = Math.min(100, state.stamina) + '%';
   document.getElementById('ui-stam-text').textContent = `${state.stamina} / 100`;
   updateEnergyRegenText();
-
   const expPct = state.lvl >= MAX_LEVEL ? 100 : Math.min(100, (state.exp / state.nextExp) * 100);
   document.getElementById('ui-exp-fill').style.width = expPct + '%';
   document.getElementById('ui-exp-text').textContent = state.lvl >= MAX_LEVEL ? 'MAX LVL' : `${state.exp} / ${state.nextExp} EXP`;
   const nextM = levelMilestones.find(m => m.lvl > state.lvl);
   document.getElementById('next-unlock-text').textContent = nextM ? `Ур. ${nextM.lvl}: ${nextM.title}` : 'Все функции открыты!';
   document.getElementById('quest-text').textContent = `Побед в бою: ${state.questWins}`;
-
   const buffEl = document.getElementById('tavern-buff-hud');
   buffEl.style.display = state.tavernBuffTurns > 0 ? 'block' : 'none';
   if (state.tavernBuffTurns > 0) buffEl.textContent = `🔥 Эль таверны: ${state.tavernBuffTurns} боя`;
-
-  toggleLockBtn('btn-nav-tavern', 'lock-tavern', state.lvl >= 2);
+  toggleLockBtn('btn-nav-rank', 'lock-rank', state.lvl >= 5);
+  toggleLockBtn('btn-nav-magic', 'lock-magic', state.lvl >= 8);
   toggleLockBtn('btn-nav-shop', 'lock-shop', state.lvl >= 4);
   toggleLockBtn('btn-nav-guild', 'lock-guild', state.lvl >= 6);
 }
 
 function toggleLockBtn(btnId, lockId, unlocked) {
-  document.getElementById(btnId).classList.toggle('locked', !unlocked);
-  document.getElementById(lockId).style.display = unlocked ? 'none' : 'inline';
+  const btn = document.getElementById(btnId);
+  const lock = document.getElementById(lockId);
+  if (btn) btn.classList.toggle('locked', !unlocked);
+  if (lock) lock.style.display = unlocked ? 'none' : 'inline';
 }
 
 // ХОДЬБА ПО ГОРОДУ
@@ -272,6 +274,7 @@ gameLoop();
 
 // АФК И ТАЙМЕР
 let afkActive = false, afkCycleSec = 0, afkCycleExpEligibleSec = 0;
+
 function formatMinSec(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
 function formatHMS(sec) { return `${String(Math.floor(sec / 3600)).padStart(2, '0')}:${String(Math.floor((sec % 3600) / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
 function getAfkCycleExp() { return Math.floor(40 + state.lvl * 15); }
@@ -314,7 +317,6 @@ setInterval(() => {
   const prevStam = state.stamina;
   processEnergyRegen(false);
   if (state.stamina !== prevStam) updateHUD(); else updateEnergyRegenText();
-
   if (state.auction.secondsLeft > 0) {
     state.auction.secondsLeft--;
     if (state.auction.secondsLeft === 0) finishAuctionRound();
@@ -325,16 +327,15 @@ setInterval(() => {
   afkCycleSec++;
   if (state.afkSeconds < AFK_MAX_EXP_SEC) afkCycleExpEligibleSec++;
   state.afkSeconds++;
-
   if (afkCycleSec >= AFK_CYCLE_SEC) {
     afkCycleSec = 0;
     const expGain = (afkCycleExpEligibleSec > 0 && state.lvl < MAX_LEVEL) ? Math.floor(getAfkCycleExp() * (afkCycleExpEligibleSec / AFK_CYCLE_SEC)) : 0;
     afkCycleExpEligibleSec = 0;
     state.stamina += AFK_CYCLE_ENERGY;
-if (typeof ensureCharState === 'function') ensureCharState();
-state.elementEnergy += 5;
-    if (expGain > 0) { state.afkExp += expGain; gainExp(expGain); addChat('АФК', `💤 5 мин: +${expGain} опыта и +${AFK_CYCLE_ENERGY}⚡ (всего ⚡: ${state.stamina}).`); }
-    else { updateHUD(); addChat('АФК', `💤 5 мин: +${AFK_CYCLE_ENERGY}⚡ (лимит 36ч на опыт исчерпан).`); }
+    if (typeof ensureCharState === 'function') ensureCharState();
+    state.elementEnergy = (state.elementEnergy || 0) + 5;
+    if (expGain > 0) { state.afkExp += expGain; gainExp(expGain); addChat('АФК', `💤 5 мин: +${expGain} опыта, +${AFK_CYCLE_ENERGY}⚡ и +5 стихий (всего ⚡: ${state.stamina}, ⚡стихий: ${state.elementEnergy}).`); }
+    else { updateHUD(); addChat('АФК', `💤 5 мин: +${AFK_CYCLE_ENERGY}⚡ и +5 стихий (лимит 36ч на опыт исчерпан).`); }
   }
   if (afkCycleSec % 5 === 0) saveGame();
   updateAfkUI();
@@ -345,6 +346,7 @@ function addChat(author, text) {
   log.innerHTML += `<div><b style="color:#55ff88;">[${author}]</b> ${text}</div>`;
   log.scrollTop = log.scrollHeight;
 }
+
 function sendChat() {
   const inp = document.getElementById('chat-input');
   if (inp.value.trim()) { addChat(state.nickname, inp.value.trim()); inp.value = ''; }
@@ -352,6 +354,7 @@ function sendChat() {
 
 // РЮКЗАК И СМЕНА НИКА
 let selectedItemId = null;
+
 function addItemToBag(template) {
   const existing = state.items.find(x => x.id === template.id);
   if (existing) existing.qty += (template.qty || 1);
@@ -377,10 +380,7 @@ function renderInventory() {
 
 function selectItem(item) {
   selectedItemId = item.id; renderInventory();
-  document.getElementById('item-details').innerHTML = `
-    <div><h4>${item.name}</h4><div>Класс: ${item.cls} | Кол-во: ${item.qty}</div>
-    <div style="color:#ccc; margin-top:6px;"><b>Эффект:</b> ${item.skill}</div></div>
-    <button class="btn-gold" style="margin-top:8px;" onclick="useItem('${item.id}')">${item.usable}</button>`;
+  document.getElementById('item-details').innerHTML = `<div><h4>${item.name}</h4><div>Класс: ${item.cls} | Кол-во: ${item.qty}</div> <div style="color:#ccc; margin-top:6px;"><b>Эффект:</b> ${item.skill}</div></div> <button class="btn-gold" style="margin-top:8px;" onclick="useItem('${item.id}')">${item.usable}</button>`;
 }
 
 function useItem(id) {
@@ -392,7 +392,7 @@ function useItem(id) {
     item.qty--;
     if (!state.ownedHeroes.includes(h.key)) {
       state.ownedHeroes.push(h.key); state.heroStars[h.key] = 1; state.heroBonusLvls[h.key] = 0; state.br += h.baseBr;
-      addChat('Призыв!', `🎉 Маг «${h.name} [${h.rank}]» призван (+${h.baseBr} БР) и перенесён в «Персонажи» и «Строй 6»!`);
+      addChat('Призыв!', `🎉 Маг «${h.name} [${h.rank}]» призван (+${h.baseBr} БР) и перенесён в «Персонажи» и «Строй»!`);
     } else {
       state.heroStars[h.key] = (state.heroStars[h.key] || 1) + 1;
       const brPlus = Math.round(h.baseBr * 0.5); state.br += brPlus;
