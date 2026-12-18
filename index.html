@@ -16,6 +16,13 @@
   #viewport { position: relative; width: 100%; height: 100%; overflow: hidden; }
   #world-track {
     position: absolute; top: 0; left: 0; width: 2200px; height: 100%;
+    background: url('img/bg-town.jpg') no-repeat center center / cover;
+    will-change: transform;
+  }
+  /* Скрываем старые домики-заглушки и полосы дороги */
+  .sky-clouds, .buildings-row, .stall { display: none; }
+  #street { position: absolute; top: 42%; left: 0; width: 100%; height: 58%; background: transparent; }
+    position: absolute; top: 0; left: 0; width: 2200px; height: 100%;
     background: linear-gradient(180deg, #5293c4 0%, #99d3ee 40%, #6d737d 40%, #b7bec7 68%, #8f96a0 100%);
     will-change: transform;
   }
@@ -75,7 +82,7 @@
   }
   @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-6px); } }
 
-  .sprite { position: relative; width: 40px; height: 66px; transition: transform 0.1s; animation: idle 1.4s ease-in-out infinite; }
+  .sprite { position: relative; width: 72px; height: 96px; transition: transform 0.1s; animation: idle 1.4s ease-in-out infinite; }
   .walking .sprite { animation: walk 0.28s linear infinite; }
   @keyframes idle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
   @keyframes walk { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
@@ -249,7 +256,7 @@
   /* ===== ЭКРАН ПОШАГОВОГО БОЯ С ПЕНТАГРАММАМИ ===== */
   .battle-arena {
     width: 98%; max-width: 820px; height: 95%;
-    background: linear-gradient(180deg, #1b1633 0%, #312545 42%, #2b3830 42%, #171d19 100%);
+ background: url('img/bg-battle.jpg') no-repeat center center / cover;
     border: 3px solid #d4af37; border-radius: 10px; position: relative;
     display: flex; flex-direction: column; justify-content: space-between; padding: 6px 10px; overflow: hidden;
   }
@@ -495,7 +502,7 @@
   const SAVE_V2 = 'magnolia_rpg_v2';
 
   const heroCatalog = [
-    { name: 'варвар', role: 'Гл. герой', ico: '🔥', color: '#a83c2b' },
+    { name: 'zeref', role: 'Гл. герой', ico: '🔥', color: '#a83c2b' },
     { name: 'Дьяволица Мира', role: 'Тёмный маг', ico: '😈', color: '#7a2064' },
     { name: 'Леон', role: 'Магия льда', ico: '❄️', color: '#2b6cb0' },
     { name: 'Молодой Нацу', role: 'Драгонслеер', ico: '🐉', color: '#c0392b' },
@@ -505,7 +512,7 @@
   ];
 
   const defaultState = {
-    lvl: 94, exp: 0, nextExp: 2000, gold: 249, silver: 14774, br: 700238, stamina: 65,
+    lvl: 1, exp: 0, nextExp: 2000, gold: 249, silver: 14774, br: 700238, stamina: 65,
     afkSeconds: 0, afkExp: 0, questWins: 0, dailyDone: false,
     gear: { weapon: 10, armor: 10, gem: 8 },
     // 0..4 — 5 кругов по контуру пентаграммы, 5 — 6-й персонаж В ЦЕНТРЕ!
