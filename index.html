@@ -45,6 +45,14 @@
 
   .sprite { position: relative; width: 72px; height: 96px; transition: transform 0.1s; animation: idle 1.4s ease-in-out infinite; }
   .walking .sprite { animation: walk 0.28s linear infinite; }
+  .is-afk .sprite { filter: drop-shadow(0 0 8px #00e5ff); opacity: 0.92; }
+  .afk-badge {
+    display: none; position: absolute; top: -54px; left: 50%; transform: translateX(-50%);
+    background: rgba(0, 40, 70, 0.9); border: 1px solid #00e5ff; color: #80f3ff;
+    padding: 1px 6px; border-radius: 10px; font-size: 10px; font-weight: bold; white-space: nowrap;
+    animation: floatPet 1.2s ease-in-out infinite alternate;
+  }
+  .is-afk .afk-badge { display: block; }
   @keyframes idle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
   @keyframes walk { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
 
@@ -104,9 +112,18 @@
   .br { color: #ff7733; font-weight: bold; font-size: 12px; }
   .exp-mini { width: 92px; height: 6px; background: #1f1f24; border: 1px solid #555; border-radius: 4px; overflow: hidden; }
   .exp-mini-fill { height: 100%; background: linear-gradient(90deg, #9d4edd, #e0aaff); transition: width 0.3s; }
-  .stamina-bar { width: 92px; height: 11px; background: #262626; border: 1px solid #666; border-radius: 6px; overflow: hidden; position: relative; }
-  .stamina-fill { height: 100%; background: linear-gradient(90deg, #3ea828, #88f542); transition: width 0.3s; }
-  .stamina-text { position: absolute; inset: 0; font-size: 9px; text-align: center; line-height: 10px; text-shadow: 1px 1px #000; }
+
+  .stamina-bar {
+    min-width: 96px; padding: 0 6px; height: 12px; background: #262626;
+    border: 1px solid #666; border-radius: 6px; overflow: hidden; position: relative;
+  }
+  .stamina-bar.overcharged { border-color: #00e5ff; box-shadow: 0 0 6px rgba(0,229,255,0.55); }
+  .stamina-fill {
+    position: absolute; top: 0; left: 0; bottom: 0;
+    background: linear-gradient(90deg, #3ea828, #88f542); transition: width 0.3s;
+  }
+  .stamina-bar.overcharged .stamina-fill { background: linear-gradient(90deg, #0088cc, #00f2ff); }
+  .stamina-text { position: relative; z-index: 1; font-size: 9px; text-align: center; line-height: 11px; text-shadow: 1px 1px #000; white-space: nowrap; }
 
   .top-right { display: flex; gap: 5px; align-items: flex-start; }
   .circle-btn {
@@ -120,7 +137,7 @@
   }
   .minimap b { color: #ffd700; font-size: 11px; }
 
-  .right-panel { position: absolute; top: 68px; right: 6px; width: 168px; display: flex; flex-direction: column; gap: 5px; }
+  .right-panel { position: absolute; top: 72px; right: 6px; width: 176px; display: flex; flex-direction: column; gap: 5px; }
   .panel-box { background: rgba(15, 15, 20, 0.84); border: 1px solid #8a6d3b; border-radius: 6px; padding: 5px 7px; font-size: 10px; }
   .panel-box h4 { margin: 0 0 3px 0; color: #ffd700; font-size: 11px; }
 
@@ -149,16 +166,21 @@
   .nav-btn span.ico { font-size: 14px; line-height: 14px; }
   .nav-btn:active { transform: scale(0.94); }
   .nav-btn.battle-btn { background: linear-gradient(180deg, #a62626, #4a0e0e); border-color: #ff6666; color: #fff; }
+  .nav-btn.afk-active {
+    background: linear-gradient(180deg, #10668c, #082f49);
+    border-color: #00e5ff; color: #80f3ff;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
+  }
   .nav-btn.locked { opacity: 0.55; filter: grayscale(0.7); }
   .nav-lock { position: absolute; top: 1px; right: 2px; font-size: 8px; color: #ff8888; }
 
   @media (max-width: 660px) {
     .minimap { display: none; }
-    .right-panel { top: 64px; width: 144px; }
+    .right-panel { top: 72px; width: 152px; }
     .hud-bottom { flex-direction: column; align-items: stretch; }
     .chat-box { width: 100%; }
     .bottom-right { justify-content: center; }
-    .nav-btn { width: 13%; min-width: 44px; }
+    .nav-btn { width: 23%; min-width: 44px; }
   }
 
   /* ===== МОДАЛЬНЫЕ ОКНА ===== */
@@ -172,7 +194,6 @@
   .win-header h3 { margin: 0; color: #ffd700; font-size: 14px; }
   .close-btn { background: #900; color: #fff; border: 1px solid #f66; border-radius: 4px; width: 26px; height: 26px; font-weight: bold; cursor: pointer; }
 
-  /* Списки и карточки */
   .scroll-body { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; }
   .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
   .gear-card { background: rgba(0,0,0,0.45); border: 1px solid #6b4c26; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 5px; justify-content: space-between; }
@@ -314,13 +335,13 @@
 <div id="viewport">
   <div id="world-track">
     <div id="street">
-      <div class="entity npc npc-romeo" style="left: 260px; top: 34%;" onclick="addChat('Ромео', 'С 2 ур. открыта Таверна за серебро, а с 6 ур. — Гильдия!')">
+      <div class="entity npc npc-romeo" style="left: 260px; top: 34%;" onclick="addChat('Ромео', 'Энергия сама растёт по +1 каждые 30 мин (до 100), даже если выйти из игры!')">
         <span class="char-label">Ромео</span>
         <div class="sprite"><div class="sp-head"><div class="sp-hair"></div></div><div class="sp-torso"></div><div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div></div>
         <div class="shadow"></div>
       </div>
 
-      <div class="entity npc npc-lucy" style="left: 690px; top: 48%;" onclick="addChat('Люси', 'В Рюкзаке есть Карта смены имени — используй её, чтобы сменить ник!')">
+      <div class="entity npc npc-lucy" style="left: 690px; top: 48%;" onclick="addChat('Люси', 'Карты энергии, АФК и покупки в Магазине копят энергию даже выше 100 — хоть до 100 000!')">
         <span class="char-label">Люси</span>
         <div class="sprite"><div class="sp-head"><div class="sp-hair"></div></div><div class="sp-torso"></div><div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div></div>
         <div class="shadow"></div>
@@ -340,6 +361,7 @@
       </div>
 
       <div class="entity" id="player">
+        <div class="afk-badge">💤 АФК...</div>
         <div class="char-label"><span class="title" id="player-title">Маг Фиора</span><span class="name" id="player-name-label">Zeref</span></div>
         <div class="pet-happy">😺</div>
         <div class="sprite" id="player-sprite">
@@ -360,11 +382,12 @@
         <div class="row-inline"><b id="ui-nick">Zeref</b> <span class="vip">Ур.<span id="ui-lvl-text">1/150</span></span><span>🪙 <span id="ui-gold">50</span></span><span>⚪ <span id="ui-silver">500</span></span></div>
         <div class="row-inline">
           <span class="br">БР: <span id="ui-br">100</span></span>
-          <div class="stamina-bar"><div class="stamina-fill" id="ui-stam-fill"></div><div class="stamina-text" id="ui-stam-text">100 / 100</div></div>
+          <div class="stamina-bar" id="ui-stam-bar"><div class="stamina-fill" id="ui-stam-fill"></div><div class="stamina-text" id="ui-stam-text">100 / 100</div></div>
         </div>
         <div class="row-inline">
           <div class="exp-mini"><div class="exp-mini-fill" id="ui-exp-fill"></div></div>
           <span style="font-size:9px; color:#d8b4fe;" id="ui-exp-text">0 / 100 EXP</span>
+          <span style="font-size:9px; color:#8ef542;" id="ui-regen-text">⚡ Полная (≥100)</span>
         </div>
       </div>
     </div>
@@ -379,12 +402,14 @@
     <div class="panel-box">
       <h4>Цель уровня</h4>
       <div id="next-unlock-text" style="color:#ffd700;">Ур. 2: Таверна</div>
-      <div id="quest-text" style="color:#ccc; margin-top:2px;">Побед в бою: 0 / 3</div>
+      <div id="quest-text" style="color:#ccc; margin-top:2px;">Побед в бою: 0</div>
     </div>
     <div class="panel-box">
-      <h4>Режим AFK...</h4>
-      <div>Опыт: <span id="afk-exp" style="color:#5aff89;">0</span></div>
-      <div>Время: <span id="afk-time">00:00</span></div>
+      <h4>Режим АФК: <span id="afk-status" style="color:#aaa;">Выкл</span></h4>
+      <div>Цикл: <span id="afk-cycle" style="color:#80f3ff;">00:00</span> / 05:00</div>
+      <div>Всего: <span id="afk-time" style="color:#ddd;">00:00:00</span> / 36:00:00</div>
+      <div>Опыт АФК: <span id="afk-exp" style="color:#5aff89;">0</span></div>
+      <div id="afk-limit-msg" style="color:#ff8888; display:none;">Лимит 36ч: идёт только ⚡</div>
       <div id="tavern-buff-hud" style="color:#ff9f43; display:none;">🔥 Бафф таверны: +25%</div>
     </div>
   </div>
@@ -392,7 +417,7 @@
   <div class="hud-bottom">
     <div class="chat-box" id="chat-box">
       <div class="chat-header" onclick="document.getElementById('chat-box').classList.toggle('collapsed')"><span>💬 Чат (нажми чтобы свернуть)</span><span>▼</span></div>
-      <div class="chat-log" id="chat-log"><div><span style="color:#ff9900;">[Система]</span> Старт: Ур. 1, БР 100. Прокачка до 150 ур. открывает новые функции!</div></div>
+      <div class="chat-log" id="chat-log"><div><span style="color:#ff9900;">[Система]</span> Энергия сама растёт +1 раз в 30 мин (до 100). Карты, АФК и покупки не ограничены!</div></div>
       <div class="chat-input-row"><input type="text" id="chat-input" placeholder="Сообщение..."><button onclick="sendChat()">Отпр.</button></div>
     </div>
 
@@ -403,12 +428,13 @@
       <div class="nav-btn" id="btn-nav-tavern" onclick="openModal('modal-tavern')"><span class="ico">🍺</span>Таверна<span class="nav-lock" id="lock-tavern">🔒2</span></div>
       <div class="nav-btn" id="btn-nav-guild" onclick="openModal('modal-guild')"><span class="ico">🏰</span>Гильдия<span class="nav-lock" id="lock-guild">🔒6</span></div>
       <div class="nav-btn" id="btn-nav-shop" onclick="openModal('modal-shop')"><span class="ico">🏪</span>Магазин<span class="nav-lock" id="lock-shop">🔒4</span></div>
+      <div class="nav-btn" id="btn-nav-afk" onclick="toggleAfk()"><span class="ico">💤</span>АФК</div>
       <div class="nav-btn battle-btn" onclick="openBattle()"><span class="ico">⚔️</span>Бой</div>
     </div>
   </div>
 </div>
 
-<!-- ===== ОКНО: ПЕРСОНАЖ (ТРАТА СЕРЕБРА НА ШМОТ + СБРОС) ===== -->
+<!-- ===== ОКНО: ПЕРСОНАЖ ===== -->
 <div class="modal" id="modal-char">
   <div class="win-box">
     <div class="win-header"><h3 id="modal-char-title">Персонаж (Zeref)</h3><button class="close-btn" onclick="closeModal('modal-char')">X</button></div>
@@ -423,7 +449,7 @@
   </div>
 </div>
 
-<!-- ===== ОКНО: СТРОЙ (ПЕНТАГРАММА 5 + 1 ЦЕНТР И УЛУЧШЕНИЕ ЗА СЕРЕБРО) ===== -->
+<!-- ===== ОКНО: СТРОЙ ===== -->
 <div class="modal" id="modal-squad">
   <div class="win-box">
     <div class="win-header"><h3>Строй: Пентаграмма (Ур.<span id="pent-lvl">1</span>)</h3><button class="close-btn" onclick="closeModal('modal-squad')">X</button></div>
@@ -449,7 +475,7 @@
   </div>
 </div>
 
-<!-- ===== ОКНО: СМЕНА НИКНЕЙМА (ЧЕРЕЗ КАРТУ ИЗ РЮКЗАКА) ===== -->
+<!-- ===== ОКНО: СМЕНА НИКНЕЙМА ===== -->
 <div class="modal" id="modal-rename">
   <div class="win-box" style="max-width:340px;">
     <div class="win-header"><h3>🪪 Карта смены имени</h3><button class="close-btn" onclick="closeModal('modal-rename')">X</button></div>
@@ -459,14 +485,14 @@
   </div>
 </div>
 
-<!-- ===== ОКНО: ТАВЕРНА (СЕРЕБРО, ОТКРЫТИЕ С 2 УР.) ===== -->
+<!-- ===== ОКНО: ТАВЕРНА ===== -->
 <div class="modal" id="modal-tavern">
   <div class="win-box" style="max-width:440px;">
     <div class="win-header"><h3>🍺 Таверна Магнолии (⚪ Серебро)</h3><button class="close-btn" onclick="closeModal('modal-tavern')">X</button></div>
     <div class="card-grid">
       <div class="gear-card">
         <b>🍖 Сытный ужин</b>
-        <span style="color:#ccc; font-size:10px;">Восстанавливает +40 энергии и даёт немного опыта.</span>
+        <span style="color:#ccc; font-size:10px;">Даёт +40 энергии (без лимита) и +35 опыта.</span>
         <button class="btn-silver" onclick="tavernAction('eat')">Заказать (80 ⚪)</button>
       </div>
       <div class="gear-card">
@@ -483,7 +509,7 @@
   </div>
 </div>
 
-<!-- ===== ОКНО: ГИЛЬДИЯ (ВКЛАД СЕРЕБРОМ, ОТКРЫТИЕ С 6 УР.) ===== -->
+<!-- ===== ОКНО: ГИЛЬДИЯ ===== -->
 <div class="modal" id="modal-guild">
   <div class="win-box" style="max-width:440px;">
     <div class="win-header"><h3>🏰 Гильдия «Хвост Феи» (⚪ Серебро)</h3><button class="close-btn" onclick="closeModal('modal-guild')">X</button></div>
@@ -503,15 +529,20 @@
   </div>
 </div>
 
-<!-- ===== ОКНО: МАГАЗИН (ТОЛЬКО ЗА ЗОЛОТО, ОТКРЫТИЕ С 4 УР.) ===== -->
+<!-- ===== ОКНО: МАГАЗИН ===== -->
 <div class="modal" id="modal-shop">
-  <div class="win-box" style="max-width:500px;">
+  <div class="win-box" style="max-width:520px;">
     <div class="win-header"><h3>🏪 Премиум-магазин (🪙 Золото)</h3><button class="close-btn" onclick="closeModal('modal-shop')">X</button></div>
     <div class="card-grid">
       <div class="gear-card">
-        <b>⚡ Зелье энергии</b>
-        <span style="color:#ccc; font-size:10px;">Мгновенно восстанавливает энергию до 100/100.</span>
+        <b>⚡ Заряд энергии (+100)</b>
+        <span style="color:#ccc; font-size:10px;">Сразу прибавляет +100 энергии (копится без лимита!).</span>
         <button class="btn-gold" onclick="buyShop('stamina', 10)">Купить (10 🪙)</button>
+      </div>
+      <div class="gear-card">
+        <b>🔋 Карта энергии (+50)</b>
+        <span style="color:#ccc; font-size:10px;">Кладётся в Рюкзак. Можно копить и юзать даже сверх 100!</span>
+        <button class="btn-gold" onclick="buyShop('energy_card', 6)">Купить (6 🪙)</button>
       </div>
       <div class="gear-card">
         <b>🪪 Карта смены имени</b>
@@ -532,7 +563,7 @@
   </div>
 </div>
 
-<!-- ===== ОКНО: ИВЕНТЫ (ТРАТЫ ЗОЛОТА) ===== -->
+<!-- ===== ОКНО: ИВЕНТЫ ===== -->
 <div class="modal" id="modal-events">
   <div class="win-box" style="max-width:440px;">
     <div class="win-header"><h3>✨ Ивенты Магнолии (🪙 Золото)</h3><button class="close-btn" onclick="closeModal('modal-events')">X</button></div>
@@ -544,7 +575,7 @@
       </div>
       <div class="gear-card">
         <b>💎 Клад Дракона (С Ур. 8)</b>
-        <span style="color:#ccc; font-size:10px;">Случайный редкий приз: серебро, БР, свитки или карта ника!</span>
+        <span style="color:#ccc; font-size:10px;">Приз: серебро, БР, свитки, карты энергии или карта ника!</span>
         <button class="btn-gold" onclick="playDragonEvent()">Открыть сундук (20 🪙)</button>
       </div>
       <div class="gear-card">
@@ -556,7 +587,7 @@
   </div>
 </div>
 
-<!-- ===== ОКНО: ПУТЬ УРОВНЕЙ 1 - 150 ===== -->
+<!-- ===== ОКНО: ПУТЬ УРОВНЕЙ ===== -->
 <div class="modal" id="modal-unlocks">
   <div class="win-box" style="max-width:480px;">
     <div class="win-header"><h3>📈 Путь развития (1 — 150 Ур.)</h3><button class="close-btn" onclick="closeModal('modal-unlocks')">X</button></div>
@@ -601,6 +632,10 @@
 <script>
   const SAVE_V4 = 'magnolia_rpg_v4';
   const MAX_LEVEL = 150;
+  const AFK_CYCLE_SEC = 300;         // 5 минут = 300 сек
+  const AFK_MAX_EXP_SEC = 36 * 3600; // 36 часов = 129600 сек
+  const AFK_CYCLE_ENERGY = 15;       // энергия за полные 5 минут (без лимита!)
+  const ENERGY_REGEN_MS = 30 * 60 * 1000; // 30 минут = 1800000 мс (+1 энергия до 100)
 
   const heroCatalog = [
     { name: 'zeref', role: 'Гл. герой', ico: '🔥', img: 'img/hero.png', color: '#a83c2b' },
@@ -611,12 +646,10 @@
     { name: 'Шерри', role: 'Марионетка', ico: '🧸', img: '', color: '#d69e2e' }
   ];
 
-  // Требования уровня для слотов пентаграммы (индекс 0..5)
   const slotUnlockLvls = [1, 3, 5, 10, 15, 20];
 
-  // Список ключевых открытий по уровням
   const levelMilestones = [
-    { lvl: 1, title: 'Базовые системы', desc: 'Город, Рюкзак, Карта смены имени, Шмот (серебро), Бой: Этап 1' },
+    { lvl: 1, title: 'Базовые системы', desc: 'Город, Рюкзак, Карта смены имени, Карты энергии, Шмот, Бой: Этап 1' },
     { lvl: 2, title: '🍺 Таверна', desc: 'Отдых, опыт и бафф +25% урона за серебро' },
     { lvl: 3, title: '✡️ Слот отряда №2', desc: 'Можно поставить 2-го героя в пентаграмму' },
     { lvl: 4, title: '🏪 Магазин + Этап 2', desc: 'Покупки за золото и босс Вулкан' },
@@ -656,6 +689,7 @@
     silver: 500,
     br: 100,
     stamina: 100,
+    lastEnergyAt: Date.now(),
     afkSeconds: 0,
     afkExp: 0,
     questWins: 0,
@@ -667,6 +701,7 @@
     bossStage: 0,
     squad: ['zeref', '', '', '', '', ''],
     items: [
+      { id: 6, name: "Карта энергии", qty: 3, cls: "Особый ресурс", skill: "Прибавляет +50 энергии без лимита (можно копить выше 100, хоть до 100 000+).", usable: "Пополнить (+50 ⚡)" },
       { id: 5, name: "Карта смены имени", qty: 2, cls: "Особый предмет", skill: "Позволяет сменить игровой никнейм.", usable: "Сменить никнейм" },
       { id: 2, name: "Камень магии", qty: 2, cls: "Материал", skill: "Даёт +60 БР при использовании.", usable: "Усилить (+60 БР)" },
       { id: 3, name: "Свиток опыта", qty: 2, cls: "Расходник", skill: "Даёт +150 опыта герою.", usable: "Использовать (+150 опыта)" },
@@ -683,6 +718,7 @@
       state.gear = Object.assign({}, defaultState.gear, parsed.gear || {});
       state.guild = Object.assign({}, defaultState.guild, parsed.guild || {});
       if (!Array.isArray(state.squad) || state.squad.length !== 6) state.squad = [...defaultState.squad];
+      if (!state.lastEnergyAt) state.lastEnergyAt = Date.now();
       state.nextExp = calcNextExp(state.lvl);
     }
   } catch (e) {}
@@ -709,8 +745,52 @@
     return 'Маг Фиора';
   }
 
+  // ===== ПАССИВНОЕ ВОССТАНОВЛЕНИЕ ЭНЕРГИИ (+1 каждые 30 мин до 100, онлайн и оффлайн) =====
+  function processEnergyRegen(isStartup) {
+    const now = Date.now();
+    if (!state.lastEnergyAt) state.lastEnergyAt = now;
+
+    if (state.stamina >= 100) {
+      state.lastEnergyAt = now;
+      return;
+    }
+
+    const elapsed = now - state.lastEnergyAt;
+    if (elapsed >= ENERGY_REGEN_MS) {
+      const ticks = Math.floor(elapsed / ENERGY_REGEN_MS);
+      const gained = Math.min(100 - state.stamina, ticks);
+      if (gained > 0) {
+        state.stamina += gained;
+        if (isStartup) {
+          addChat('Энергия', `⚡ За время отсутствия восстановлено +${gained} энергии (до 100)!`);
+        } else {
+          addChat('Энергия', `⚡ Восстановлено +${gained} энергии по таймеру (30 мин).`);
+        }
+      }
+      if (state.stamina >= 100) {
+        state.lastEnergyAt = now;
+      } else {
+        state.lastEnergyAt += ticks * ENERGY_REGEN_MS;
+      }
+      saveGame();
+    }
+  }
+
+  function updateEnergyRegenText() {
+    const el = document.getElementById('ui-regen-text');
+    if (state.stamina >= 100) {
+      el.textContent = state.stamina > 100 ? '⚡ Запас >100 (пауза)' : '⚡ Полная (100)';
+      el.style.color = '#80f3ff';
+    } else {
+      const remainMs = Math.max(0, ENERGY_REGEN_MS - (Date.now() - state.lastEnergyAt));
+      const remainSec = Math.ceil(remainMs / 1000);
+      el.textContent = `⏳ +1⚡: ${formatMinSec(remainSec)}`;
+      el.style.color = '#8ef542';
+    }
+  }
+
   function gainExp(amount) {
-    if (state.lvl >= MAX_LEVEL) return;
+    if (state.lvl >= MAX_LEVEL || amount <= 0) return;
     state.exp += amount;
     let leveledUp = false;
     while (state.lvl < MAX_LEVEL && state.exp >= state.nextExp) {
@@ -719,14 +799,15 @@
       state.nextExp = calcNextExp(state.lvl);
       const brBonus = 15 + state.lvl * 5;
       state.br += brBonus;
-      state.stamina = 100;
+      // Не сбрасываем накопленную сверх 100 энергию!
+      if (state.stamina < 100) state.stamina = 100;
       leveledUp = true;
 
       const milestone = levelMilestones.find(m => m.lvl === state.lvl);
       if (milestone) {
         addChat('Открытие!', `🔓 Ур. ${state.lvl}: ${milestone.title} (${milestone.desc})! БР +${brBonus}`);
       } else {
-        addChat('Система', `🎉 Уровень ${state.lvl}! БР +${brBonus}, энергия восстановлена!`);
+        addChat('Система', `🎉 Уровень ${state.lvl}! БР +${brBonus}!`);
       }
     }
     if (state.lvl >= MAX_LEVEL) {
@@ -750,8 +831,14 @@
     document.getElementById('ui-gold').textContent = state.gold;
     document.getElementById('ui-silver').textContent = state.silver;
     document.getElementById('ui-br').textContent = state.br;
-    document.getElementById('ui-stam-fill').style.width = state.stamina + '%';
+
+    const stamBar = document.getElementById('ui-stam-bar');
+    if (state.stamina > 100) stamBar.classList.add('overcharged');
+    else stamBar.classList.remove('overcharged');
+
+    document.getElementById('ui-stam-fill').style.width = Math.min(100, state.stamina) + '%';
     document.getElementById('ui-stam-text').textContent = `${state.stamina} / 100`;
+    updateEnergyRegenText();
 
     const expPct = state.lvl >= MAX_LEVEL ? 100 : Math.min(100, (state.exp / state.nextExp) * 100);
     document.getElementById('ui-exp-fill').style.width = expPct + '%';
@@ -769,7 +856,6 @@
       buffEl.style.display = 'none';
     }
 
-    // Отображение замков на кнопках навигации
     toggleLockBtn('btn-nav-tavern', 'lock-tavern', state.lvl >= 2);
     toggleLockBtn('btn-nav-shop', 'lock-shop', state.lvl >= 4);
     toggleLockBtn('btn-nav-guild', 'lock-guild', state.lvl >= 6);
@@ -800,6 +886,9 @@
     const rect = street.getBoundingClientRect();
     target.x = Math.max(40, Math.min(WORLD_W - 40, e.clientX - rect.left));
     target.y = Math.max(38, Math.min(rect.height - 10, e.clientY - rect.top));
+    if (afkActive) {
+      stopAfk('Персонаж двинулся — режим АФК сброшен!');
+    }
     const mark = document.createElement('div');
     mark.className = 'tap-marker';
     mark.style.left = target.x + 'px'; mark.style.top = target.y + 'px';
@@ -826,18 +915,128 @@
   }
   gameLoop();
 
-  // ===== 3. AFK И ЧАТ =====
-  setInterval(() => {
-    state.afkSeconds++;
-    if (state.afkSeconds % 5 === 0 && state.lvl < MAX_LEVEL) {
-      const gain = Math.floor(8 + state.lvl * 4);
-      state.afkExp += gain;
-      gainExp(gain);
+  // ===== 3. УПРАВЛЯЕМЫЙ РЕЖИМ АФК И СЕКУНДНЫЙ ТИК =====
+  let afkActive = false;
+  let afkCycleSec = 0;
+  let afkCycleExpEligibleSec = 0;
+
+  function formatMinSec(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function formatHMS(sec) {
+    const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  }
+
+  function getAfkCycleExp() {
+    return Math.floor(40 + state.lvl * 15);
+  }
+
+  function updateAfkUI() {
+    const statusEl = document.getElementById('afk-status');
+    const btn = document.getElementById('btn-nav-afk');
+    if (afkActive) {
+      statusEl.textContent = 'Активен 💤';
+      statusEl.style.color = '#80f3ff';
+      btn.classList.add('afk-active');
+      btn.innerHTML = `<span class="ico">💤</span>${formatMinSec(afkCycleSec)}`;
+    } else {
+      statusEl.textContent = 'Выкл';
+      statusEl.style.color = '#aaa';
+      btn.classList.remove('afk-active');
+      btn.innerHTML = `<span class="ico">💤</span>АФК`;
     }
-    const m = String(Math.floor(state.afkSeconds / 60)).padStart(2, '0');
-    const s = String(state.afkSeconds % 60).padStart(2, '0');
-    document.getElementById('afk-time').textContent = `${m}:${s}`;
+    document.getElementById('afk-cycle').textContent = formatMinSec(afkCycleSec);
+    document.getElementById('afk-time').textContent = formatHMS(state.afkSeconds);
     document.getElementById('afk-exp').textContent = state.afkExp;
+    document.getElementById('afk-limit-msg').style.display = state.afkSeconds >= AFK_MAX_EXP_SEC ? 'block' : 'none';
+  }
+
+  function toggleAfk() {
+    if (afkActive) {
+      stopAfk('АФК остановлен.');
+    } else {
+      target.x = pos.x;
+      target.y = pos.y;
+      player.classList.remove('walking');
+      afkActive = true;
+      afkCycleSec = 0;
+      afkCycleExpEligibleSec = 0;
+      player.classList.add('is-afk');
+      addChat('АФК', '💤 Режим АФК включён! Каждые 5 мин: опыт + энергия (без лимита!).');
+      updateAfkUI();
+    }
+  }
+
+  function stopAfk(reason) {
+    if (!afkActive) return;
+    const stayedSec = afkCycleSec;
+    const eligibleSec = afkCycleExpEligibleSec;
+
+    afkActive = false;
+    afkCycleSec = 0;
+    afkCycleExpEligibleSec = 0;
+    player.classList.remove('is-afk');
+
+    if (stayedSec > 0 && eligibleSec > 0 && state.lvl < MAX_LEVEL) {
+      const partialExp = Math.floor(getAfkCycleExp() * (eligibleSec / AFK_CYCLE_SEC));
+      if (partialExp > 0) {
+        state.afkExp += partialExp;
+        gainExp(partialExp);
+        addChat('АФК', `💤 ${reason} За ${formatMinSec(stayedSec)} получено ${partialExp} опыта (без энергии).`);
+      } else {
+        addChat('АФК', `💤 ${reason} Слишком мало времени для опыта.`);
+      }
+    } else {
+      addChat('АФК', `💤 ${reason}`);
+    }
+    saveGame();
+    updateAfkUI();
+  }
+
+  setInterval(() => {
+    // 1) Пассивный реген энергии по времени (+1 каждые 30 мин до 100)
+    const prevStam = state.stamina;
+    processEnergyRegen(false);
+    if (state.stamina !== prevStam) updateHUD();
+    else updateEnergyRegenText();
+
+    // 2) Если активен АФК режим
+    if (!afkActive) return;
+
+    afkCycleSec++;
+    if (state.afkSeconds < AFK_MAX_EXP_SEC) {
+      afkCycleExpEligibleSec++;
+    }
+    state.afkSeconds++;
+
+    if (afkCycleSec >= AFK_CYCLE_SEC) {
+      afkCycleSec = 0;
+      const expGain = (afkCycleExpEligibleSec > 0 && state.lvl < MAX_LEVEL)
+        ? Math.floor(getAfkCycleExp() * (afkCycleExpEligibleSec / AFK_CYCLE_SEC))
+        : 0;
+      afkCycleExpEligibleSec = 0;
+
+      // Энергия с АФК копится БЕЗ лимита 100!
+      state.stamina += AFK_CYCLE_ENERGY;
+
+      if (expGain > 0) {
+        state.afkExp += expGain;
+        gainExp(expGain);
+        addChat('АФК', `💤 5 мин пройдено! +${expGain} опыта и +${AFK_CYCLE_ENERGY}⚡ энергии (всего ⚡: ${state.stamina}).`);
+      } else {
+        updateHUD();
+        addChat('АФК', `💤 5 мин пройдено! +${AFK_CYCLE_ENERGY}⚡ энергии (лимит 36ч на опыт исчерпан).`);
+      }
+    }
+
+    if (afkCycleSec % 5 === 0) saveGame();
+    updateAfkUI();
   }, 1000);
 
   function addChat(author, text) {
@@ -850,7 +1049,7 @@
     if (inp.value.trim()) { addChat(state.nickname, inp.value.trim()); inp.value = ''; }
   }
 
-  // ===== 4. ПЕРСОНАЖ (ШМОТ ЗА СЕРЕБРО) =====
+  // ===== 4. ПЕРСОНАЖ =====
   function renderChar() {
     document.getElementById('char-summary').textContent =
       `Ник: ${state.nickname} | Уровень: ${state.lvl}/150 | Опыт: ${state.exp}/${state.nextExp} | БР: ${state.br}`;
@@ -877,7 +1076,7 @@
     updateHUD(); renderChar(); saveGame();
   }
 
-  // ===== 5. ПЕНТАГРАММА (СЛОТЫ ПО УРОВНЮ + УЛУЧШЕНИЕ ЗА СЕРЕБРО) =====
+  // ===== 5. ПЕНТАГРАММА =====
   const pentSlotsLeft = [
     { x: 34.8, y: 27.0, z: 1 },
     { x: 76.3, y: 34.0, z: 2 },
@@ -974,7 +1173,7 @@
     updateHUD(); renderSquad(); saveGame();
   }
 
-  // ===== 6. РЮКЗАК И КАРТА СМЕНЫ НИКА =====
+  // ===== 6. РЮКЗАК, КАРТА ЭНЕРГИИ И КАРТА СМЕНЫ НИКА =====
   let selectedItemId = null;
 
   function addItemToBag(template) {
@@ -1017,6 +1216,11 @@
       return;
     }
     item.qty--;
+    if (id === 6) {
+      // Карта энергии работает без лимита 100!
+      state.stamina += 50;
+      addChat('Рюкзак', `🔋 Карта энергии: +50⚡! Теперь энергии: ${state.stamina}`);
+    }
     if (id === 2) { state.br += 60; addChat('Рюкзак', '💎 Камень магии: +60 БР!'); }
     if (id === 3) { gainExp(150); addChat('Рюкзак', '📜 Свиток опыта: +150 опыта!'); }
     updateHUD(); renderInventory();
@@ -1041,14 +1245,14 @@
     saveGame();
   }
 
-  // ===== 7. ТАВЕРНА (СЕРЕБРО), ГИЛЬДИЯ (СЕРЕБРО), МАГАЗИН (ЗОЛОТО), ИВЕНТЫ (ЗОЛОТО) =====
+  // ===== 7. ТАВЕРНА, ГИЛЬДИЯ, МАГАЗИН, ИВЕНТЫ =====
   function tavernAction(type) {
     if (type === 'eat') {
       if (state.silver < 80) return alert('Нужно 80 серебра!');
       state.silver -= 80;
-      state.stamina = Math.min(100, state.stamina + 40);
+      state.stamina += 40; // без лимита
       gainExp(35);
-      addChat('Таверна', '🍖 Сытный ужин: +40 энергии и +35 опыта!');
+      addChat('Таверна', `🍖 Сытный ужин: +40⚡ энергии (всего ${state.stamina}) и +35 опыта!`);
     } else if (type === 'buff') {
       if (state.silver < 150) return alert('Нужно 150 серебра!');
       state.silver -= 150;
@@ -1088,8 +1292,12 @@
     if (state.gold < costGold) return alert('Недостаточно золота!');
     state.gold -= costGold;
     if (what === 'stamina') {
-      state.stamina = 100;
-      addChat('Магазин', '⚡ Энергия восстановлена до 100!');
+      // Покупка энергии не имеет лимита!
+      state.stamina += 100;
+      addChat('Магазин', `⚡ Куплено +100 энергии! Теперь у вас: ${state.stamina}⚡.`);
+    } else if (what === 'energy_card') {
+      addItemToBag({ id: 6, name: "Карта энергии", qty: 1, cls: "Особый ресурс", skill: "Прибавляет +50 энергии без лимита (можно копить выше 100, хоть до 100 000+).", usable: "Пополнить (+50 ⚡)" });
+      addChat('Магазин', '🔋 Вы купили Карту энергии (+50⚡, в Рюкзаке)!');
     } else if (what === 'rename') {
       addItemToBag({ id: 5, name: "Карта смены имени", qty: 1, cls: "Особый предмет", skill: "Позволяет сменить игровой никнейм.", usable: "Сменить никнейм" });
       addChat('Магазин', '🪪 Вы купили Карту смены имени (в Рюкзаке)!');
@@ -1117,13 +1325,16 @@
     if (state.gold < 20) return alert('Нужно 20 золота!');
     state.gold -= 20;
     const roll = Math.random();
-    if (roll < 0.35) {
+    if (roll < 0.30) {
       state.silver += 600;
       addChat('Клад Дракона', '💎 В сундуке оказалось 600 ⚪ серебра!');
-    } else if (roll < 0.65) {
+    } else if (roll < 0.55) {
       state.br += 90;
       addChat('Клад Дракона', '🔥 Древняя аура дракона: +90 БР!');
-    } else if (roll < 0.88) {
+    } else if (roll < 0.78) {
+      addItemToBag({ id: 6, name: "Карта энергии", qty: 2, cls: "Особый ресурс", skill: "Прибавляет +50 энергии без лимита (можно копить выше 100, хоть до 100 000+).", usable: "Пополнить (+50 ⚡)" });
+      addChat('Клад Дракона', '🔋 Вы нашли 2 Карты энергии (+50⚡ каждая)!');
+    } else if (roll < 0.92) {
       addItemToBag({ id: 3, name: "Свиток опыта", qty: 2, cls: "Расходник", skill: "Даёт +150 опыта герою.", usable: "Использовать (+150 опыта)" });
       addChat('Клад Дракона', '📜 Вы нашли 2 Свитка опыта!');
     } else {
@@ -1154,7 +1365,7 @@
     }).join('');
   }
 
-  // ===== 8. БОЙ (С ВЫБОРОМ ЭТАПА И БАЛАНСОМ ОТ 100 БР) =====
+  // ===== 8. БОЙ =====
   let battle = { pHp: 0, pMax: 0, eHp: 0, eMax: 0, rage: 40, frozen: 0, active: false, busy: false };
 
   function selectStage(idx) {
@@ -1166,8 +1377,12 @@
   }
 
   function openBattle() {
-    if (state.stamina < 5) return alert('Не хватает энергии! Отдохните в Таверне (серебро) или купите зелье в Магазине (золото).');
+    if (state.stamina < 5) return alert('Не хватает энергии! Используйте Карту энергии в Рюкзаке, включите АФК или купите энергию в Магазине.');
+    const wasOverOrAt100 = state.stamina >= 100;
     state.stamina -= 5;
+    if (wasOverOrAt100 && state.stamina < 100) {
+      state.lastEnergyAt = Date.now();
+    }
     updateHUD(); saveGame();
     setupBattleArena();
     openModal('modal-battle');
@@ -1177,7 +1392,6 @@
     const stage = battleStages[state.bossStage] || battleStages[0];
     document.getElementById('battle-title').textContent = `Бой: ${stage.name}`;
 
-    // Панель выбора этапов
     document.getElementById('stage-bar').innerHTML = battleStages.map((s, idx) => {
       const locked = state.lvl < s.minLvl;
       return `<div class="stage-chip ${idx === state.bossStage ? 'active' : ''} ${locked ? 'locked' : ''}" onclick="selectStage(${idx})">${locked ? '🔒 ' : ''}${s.name}</div>`;
@@ -1331,7 +1545,7 @@
     updateHUD(); saveGame();
   }
 
-  // ===== 9. ОТКРЫТИЕ ОКОН С ПРОВЕРКОЙ УРОВНЯ =====
+  // ===== 9. ОТКРЫТИЕ ОКОН =====
   function openModal(id) {
     if (id === 'modal-tavern' && state.lvl < 2) return alert('🔒 Таверна откроется на 2 уровне!');
     if (id === 'modal-shop' && state.lvl < 4) return alert('🔒 Магазин за золото откроется на 4 уровне!');
@@ -1346,7 +1560,10 @@
   }
   function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
+  // Сразу при входе проверяем, сколько энергии накопилось пока игрока не было
+  processEnergyRegen(true);
   updateHUD();
+  updateAfkUI();
 </script>
 </body>
 </html>
