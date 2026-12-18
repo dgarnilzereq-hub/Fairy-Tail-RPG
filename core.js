@@ -100,21 +100,31 @@ makeHeroCardItem('sherry', 1),
 
 let state = JSON.parse(JSON.stringify(defaultState));
 try {
-  const saved = localStorage.getItem(SAVE_V6);
-  if (saved) {
-    const parsed = JSON.parse(saved);
-    state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
-    state.gear = Object.assign({}, defaultState.gear, parsed.gear || {});
-    state.guild = Object.assign({}, defaultState.guild, parsed.guild || {});
-    state.stones = Object.assign({}, defaultState.stones, parsed.stones || {});
-    state.heroStars = Object.assign({ zeref: 1 }, parsed.heroStars || {});
-    state.heroBonusLvls = Object.assign({ zeref: 0 }, parsed.heroBonusLvls || {});
-    state.auction = Object.assign({}, defaultState.auction, parsed.auction || {});
-    if (!Array.isArray(state.ownedHeroes) || state.ownedHeroes.length === 0) state.ownedHeroes = ['zeref'];
-    if (!Array.isArray(state.squad) || state.squad.length !== 6) state.squad = [...defaultState.squad];
-    if (!state.lastEnergyAt) state.lastEnergyAt = Date.now();
-    state.nextExp = calcNextExp(state.lvl);
-  }
+const saved = localStorage.getItem(SAVE_V6);
+if (saved) {
+const parsed = JSON.parse(saved);
+state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+state.gear = Object.assign({}, defaultState.gear, parsed.gear || {});
+state.guild = Object.assign({}, defaultState.guild, parsed.guild || {});
+state.stones = Object.assign({}, defaultState.stones, parsed.stones || {});
+state.mats = Object.assign({}, defaultState.mats, parsed.mats || {});
+state.heroStars = Object.assign({ zeref: 1 }, parsed.heroStars || {});
+state.heroBonusLvls = Object.assign({ zeref: 0 }, parsed.heroBonusLvls || {});
+state.heroTrain = Object.assign({}, parsed.heroTrain || {});
+state.heroSkills = Object.assign({}, parsed.heroSkills || {});
+state.heroPot = Object.assign({}, parsed.heroPot || {});
+state.heroPromoted = Object.assign({}, parsed.heroPromoted || {});
+state.auction = Object.assign({}, defaultState.auction, parsed.auction || {});
+if (!Array.isArray(state.ownedHeroes) || state.ownedHeroes.length === 0) state.ownedHeroes = ['zeref'];
+if (!Array.isArray(state.squad) || state.squad.length !== 6) state.squad = [...defaultState.squad];
+if (!state.lastEnergyAt) state.lastEnergyAt = Date.now();
+if (state.elementEnergy === undefined) state.elementEnergy = 0;
+if (state.reputation === undefined) state.reputation = 0;
+if (state.rankIdx === undefined) state.rankIdx = 0;
+if (state.crystals === undefined) state.crystals = 0;
+if (state.fruits === undefined) state.fruits = 1;
+state.nextExp = calcNextExp(state.lvl);
+}
 } catch (e) {}
 
 function saveGame() { try { localStorage.setItem(SAVE_V6, JSON.stringify(state)); } catch (e) {} }
