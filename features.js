@@ -454,33 +454,22 @@ function doTurn(isUlt) {
 }
 function instantWin() { if (!battle.active || battle.busy) return; battle.eHp = 0; updateBattleUI(); finishBattle(true); }
 function finishBattle(won) {
-  const stage = battleStages[state.bossStage] || battleStages[0];
-  battle.active = false; battle.busy = false;
-  if (state.tavernBuffTurns > 0) state.tavernBuffTurns--;
-  updateBattleUI();
-  if (won) {
-    state.silver += stage.silver; state.br += stage.br; state.questWins++; gainExp(stage.exp);
-    document.getElementById('battle-log').textContent = `ПОБЕДА! +${stage.silver} ⚪, +${stage.exp} опыта, +${stage.br} БР!`;
-    addChat('Бой', `Победа над «${stage.name}»: +${stage.silver} ⚪, +${stage.exp} опыта, +${stage.br} БР!`);
-  } else document.getElementById('battle-log').textContent = 'Поражение... Прокачайте шмот или пентаграмму!';
-  updateHUD(); saveGame();
+const stage = battleStages[state.bossStage] || battleStages[0];
+battle.active = false; battle.busy = false;
+if (state.tavernBuffTurns > 0) state.tavernBuffTurns--;
+updateBattleUI();
+if (won) {
+state.silver += stage.silver; state.br += stage.br; state.questWins++; gainExp(stage.exp);
+if (typeof ensureCharState === 'function') ensureCharState();
+state.reputation += 50; state.elementEnergy += 30;
+let dropMsg = '';
+if (Math.random() < 0.25) {
+const mk = ['storm', 'tear', 'heart', 'core'][Math.floor(Math.random() * 4)];
+state.mats[mk] = (state.mats[mk] || 0) + 1;
+dropMsg = ` 📦 +${PROMO_MATS[mk].name}`;
 }
-
-// МОДАЛЬНЫЕ ОКНА И ЗАПУСК
-function openModal(id) {
-  if (id === 'modal-tavern' && state.lvl < 2) return alert('🔒 Таверна откроется на 2 уровне!');
-  if (id === 'modal-shop' && state.lvl < 4) return alert('🔒 Магазин за золото откроется на 4 уровне!');
-  if (id === 'modal-guild' && state.lvl < 6) return alert('🔒 Гильдия откроется на 6 уровне!');
-  if (id === 'modal-backpack') renderInventory();
-  if (id === 'modal-char') renderChar();
-  if (id === 'modal-squad') renderSquad();
-  if (id === 'modal-tavern' && activeTavernTab === 'recruit') renderTavern();
-  if (id === 'modal-guild') renderGuild();
-  if (id === 'modal-unlocks') renderUnlocks();
-  document.getElementById(id).classList.add('active');
+document.getElementById('battle-log').textContent = `ПОБЕДА! +${stage.silver} ⚪, +${stage.exp} опыта, +${stage.br} БР, +50 репутации, +30 стихий!`;
+addChat('Бой', `Победа над «${stage.name}»: +${stage.silver} ⚪, +${stage.exp} опыта, +${stage.br} БР, +50 репутации, +30 ⚡ стихий.${dropMsg}`);
+} else document.getElementById('battle-log').textContent = 'Поражение... Прокачайте шмот или пентаграмму!';
+updateHUD(); saveGame();
 }
-function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-
-processEnergyRegen(true);
-updateHUD();
-updateAfkUI();
