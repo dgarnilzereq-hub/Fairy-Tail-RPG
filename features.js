@@ -1,46 +1,39 @@
 // =========================================================================
-// ОСНОВНЫЕ СИСТЕМЫ: ПЕРСОНАЖ, ТАВЕРНА, СТРОЙ, БОЙ, РЮКЗАК, ИВЕНТЫ
-// Вкладки Магия / Ранг / Повышение / Потенциал — в rank_magic.js
+// ОСНОВНЫЕ СИСТЕМЫ: ПЕРСОНАЖ, ТАВЕРНА, СТРОЙ, БОЙ, РЮКЗАК, ИВЕНТЫ, РАНГ, МАГИЯ
 // =========================================================================
 
-// ===== ПЕРСОНАЖ (5 вкладок) =====
+// ===== ПЕРСОНАЖ (2 вкладки: Персонаж + Снаряжение) =====
 let activeCharTab = 'character';
 function switchCharTab(tab) {
 activeCharTab = tab;
-['character', 'magic', 'rank', 'promotion', 'potential'].forEach(t => {
+['character', 'gear'].forEach(t => {
 const el = document.getElementById('tab-char-' + t);
 if (el) el.classList.toggle('active', t === tab);
 });
 renderChar();
 }
 function renderChar() {
-if (typeof ensureCharState === 'function') ensureCharState();
-const curRank = (typeof RANK_LADDER !== 'undefined' && RANK_LADDER[state.rankIdx]) ? RANK_LADDER[state.rankIdx].rank : 'E';
-const sum = document.getElementById('char-summary');
-if (sum) sum.textContent = `Ник: ${state.nickname} | Ур: ${state.lvl}/150 | БР: ${state.br} | Ранг: ${curRank} | 💠 ${state.crystals} | 🍎 ${state.fruits} | ⚡ стихий: ${state.elementEnergy}`;
-const rc = document.getElementById('roster-count');
-if (rc) rc.textContent = state.ownedHeroes.length;
+document.getElementById('char-summary').textContent = `Ник: ${state.nickname} | Уровень: ${state.lvl}/150 | Опыт: ${state.exp}/${state.nextExp} | БР: ${state.br}`;
+document.getElementById('roster-count').textContent = state.ownedHeroes.length;
 const box = document.getElementById('char-tab-content');
-if (!box) return;
 if (activeCharTab === 'character') {
-if (typeof renderCharTabCharacter === 'function') renderCharTabCharacter(box);
-else renderCharLegacyGear(box);
-} else if (activeCharTab === 'magic') {
-if (typeof renderCharTabMagic === 'function') renderCharTabMagic(box);
-} else if (activeCharTab === 'rank') {
-if (typeof renderCharTabRank === 'function') renderCharTabRank(box);
-} else if (activeCharTab === 'promotion') {
-if (typeof renderCharTabPromotion === 'function') renderCharTabPromotion(box);
-} else if (activeCharTab === 'potential') {
-if (typeof renderCharTabPotential === 'function') renderCharTabPotential(box);
-}
-}
-function renderCharLegacyGear(box) {
+box.innerHTML = `<div class="char-roster-grid">` + state.ownedHeroes.map(hKey => {
+const h = heroCatalog.find(x => x.key === hKey);
+if (!h) return '';
+const stars = state.heroStars[hKey] || 1, bLvl = state.heroBonusLvls[hKey] || 0;
+const mult = 1 + (stars - 1) * 0.25 + bLvl * 0.1;
+const upCost = 100 + bLvl * 75, inSquad = state.squad.includes(hKey);
+const displayName = hKey === 'zeref' ? state.nickname : h.name;
+const art = h.img ? `<img src="${h.img}">` : `<span class="mage-art-ico">${h.ico}</span>`;
+return `<div class="mage-profile-card"> <div class="mage-profile-top"> <div class="mage-art-box">${art}<span class="rank-badge rank-${h.rank} mage-art-rank">${h.rank}</span></div> <div style="flex:1; min-width:0;"> <b style="color:#ffd700;">${displayName}</b> <span style="color:#facc15; font-size:10px;">★${stars}</span><br> <span style="color:#aaa; font-size:10px;">${h.cls} (+${bLvl})</span> <div style="font-size:10px; color:#8ef542; margin-top:2px;">Ат:${Math.floor(h.matk*mult)} Дух:${Math.floor(h.spirit*mult)} Ловк:${Math.floor(h.agi*mult)}</div> <div class="skill-row" style="margin-top:3px;">${h.skills.map(s =>`<div class="skill-ico">${s}</div>`).join('')}</div> </div> </div> <div style="display:flex; gap:5px;"> <button class="btn-silver" style="flex:1;" onclick="upgradeOwnedHero('${hKey}', ${upCost})">Усилить (${upCost} ⚪)</button> <button class="btn-gold" onclick="closeModal('modal-char'); openModal('modal-squad');">${inSquad ? 'В строю' : 'В строй'}</button> </div> </div>`;
+}).join('') + `</div>`;
+} else if (activeCharTab === 'gear') {
 const list = [{ key: 'weapon', name: '⚔️ Меч Огня', bonus: 25 }, { key: 'armor', name: '🛡️ Плащ Гильдии', bonus: 20 }, { key: 'gem', name: '💎 Самоцвет Магии', bonus: 35 }];
 box.innerHTML = `<div class="card-grid">` + list.map(g => {
 const lvl = state.gear[g.key], cost = Math.floor(80 * Math.pow(1.18, lvl - 1)), gain = g.bonus + Math.floor(lvl * 3);
 return `<div class="gear-card"><b>${g.name} (Ур.${lvl})</b><span style="color:#aaa;font-size:10px;">+${gain} БР</span><button class="btn-silver" onclick="upgradeGear('${g.key}',${cost},${gain})">Улучшить (${cost} ⚪)</button></div>`;
 }).join('') + `</div>`;
+}
 }
 function upgradeGear(key, cost, gain) {
 if (state.silver < cost) return alert('Недостаточно серебра!');
@@ -53,6 +46,37 @@ state.silver -= cost; state.heroBonusLvls[hKey] = (state.heroBonusLvls[hKey] || 
 const h = heroCatalog.find(x => x.key === hKey), brGain = h ? Math.max(20, Math.round(h.baseBr * 0.2)) : 25;
 state.br += brGain; addChat('Персонаж', `✨ Маг ${hKey === 'zeref' ? state.nickname : h.name} усилен (+${brGain} БР)!`);
 updateHUD(); renderChar(); saveGame();
+}
+
+// ===== РАНГ / МАГИЯ (ОТДЕЛЬНЫЕ ОКНА) =====
+let activeRankTab = 'mage';
+function switchRankTab(tab) {
+activeRankTab = tab;
+['mage', 'promotion', 'potential'].forEach(t => {
+const el = document.getElementById('tab-rank-' + t);
+if (el) el.classList.toggle('active', t === tab);
+});
+renderRank();
+}
+function renderRank() {
+const box = document.getElementById('rank-tab-content');
+if (!box) return;
+if (activeRankTab === 'mage') {
+if (typeof renderCharTabRank === 'function') renderCharTabRank(box);
+else box.innerHTML = '<div style="color:#aaa;padding:16px;">Система Ранга загрузится после подключения rank_magic.js</div>';
+} else if (activeRankTab === 'promotion') {
+if (typeof renderCharTabPromotion === 'function') renderCharTabPromotion(box);
+else box.innerHTML = '<div style="color:#aaa;padding:16px;">Система Повышения загрузится после подключения rank_magic.js</div>';
+} else if (activeRankTab === 'potential') {
+if (typeof renderCharTabPotential === 'function') renderCharTabPotential(box);
+else box.innerHTML = '<div style="color:#aaa;padding:16px;">Система Потенциала загрузится после подключения rank_magic.js</div>';
+}
+}
+function renderMagic() {
+const box = document.getElementById('magic-tab-content');
+if (!box) return;
+if (typeof renderCharTabMagic === 'function') renderCharTabMagic(box);
+else box.innerHTML = '<div style="color:#aaa;padding:16px;">Система Магии загрузится после подключения rank_magic.js</div>';
 }
 
 // ===== ТАВЕРНА (ЭМБЛЕМЫ + АУКЦИОН ЗА ЗОЛОТО + ◀ ▶ СТРАНИЦЫ) =====
@@ -175,7 +199,7 @@ addChat('Обмен', `🟡 50 → «Карта: ${picked.name} [${picked.rank}]
 updateHUD(); saveGame(); renderTavern();
 }
 
-// ===== ПЕНТАГРАММА (СТРОЙ 6) =====
+// ===== ПЕНТАГРАММА (СТРОЙ) =====
 const pentSlotsLeft = [{ x: 34.8, y: 27, z: 1 }, { x: 76.3, y: 34, z: 2 }, { x: 81.5, y: 71, z: 5 }, { x: 43.1, y: 87.4, z: 6 }, { x: 14.3, y: 59, z: 3 }, { x: 50, y: 56, z: 4 }];
 const pentSlotsRight = pentSlotsLeft.map(s => ({ x: 100 - s.x, y: s.y, z: s.z }));
 function buildPentagramSVG(slots, colorOuter, colorCenter) {
@@ -386,10 +410,12 @@ updateBattleUI();
 if (won) {
 state.silver += stage.silver; state.br += stage.br; state.questWins++; gainExp(stage.exp);
 if (typeof ensureCharState === 'function') ensureCharState();
-state.reputation += 50; state.elementEnergy += 30;
+state.reputation = (state.reputation || 0) + 50;
+state.elementEnergy = (state.elementEnergy || 0) + 30;
 let dropMsg = '';
 if (Math.random() < 0.25) {
 const mk = ['storm', 'tear', 'heart', 'core'][Math.floor(Math.random() * 4)];
+state.mats = state.mats || { storm: 0, tear: 0, heart: 0, core: 0 };
 state.mats[mk] = (state.mats[mk] || 0) + 1;
 dropMsg = ` 📦 +${(typeof PROMO_MATS !== 'undefined' ? PROMO_MATS[mk].name : mk)}`;
 }
@@ -402,6 +428,8 @@ updateHUD(); saveGame();
 // ===== МОДАЛЬНЫЕ ОКНА И ЗАПУСК =====
 function openModal(id) {
 if (id === 'modal-tavern' && state.lvl < 2) return alert('🔒 Таверна откроется на 2 уровне!');
+if (id === 'modal-rank' && state.lvl < 5) return alert('🔒 Ранг откроется на 5 уровне!');
+if (id === 'modal-magic' && state.lvl < 8) return alert('🔒 Магия откроется на 8 уровне!');
 if (id === 'modal-shop' && state.lvl < 4) return alert('🔒 Магазин за золото откроется на 4 уровне!');
 if (id === 'modal-guild' && state.lvl < 6) return alert('🔒 Гильдия откроется на 6 уровне!');
 if (id === 'modal-backpack') renderInventory();
@@ -410,6 +438,8 @@ if (id === 'modal-squad') renderSquad();
 if (id === 'modal-tavern' && activeTavernTab === 'recruit') renderTavern();
 if (id === 'modal-guild') renderGuild();
 if (id === 'modal-unlocks') renderUnlocks();
+if (id === 'modal-rank') renderRank();
+if (id === 'modal-magic') renderMagic();
 document.getElementById(id).classList.add('active');
 }
 function closeModal(id) { document.getElementById(id).classList.remove('active'); }
