@@ -1,10 +1,27 @@
 // ПЕРСОНАЖ (СНАРЯЖЕНИЕ + МОИ ПЕРСОНАЖИ)
-let activeCharTab = 'gear';
+// ПЕРСОНАЖ (ВКЛАДКИ: ПЕРСОНАЖ / МАГИЯ / РАНГ / ПОВЫШЕНИЕ / ПОТЕНЦИАЛ)
+let activeCharTab = 'character';
 function switchCharTab(tab) {
-  activeCharTab = tab;
-  document.getElementById('tab-char-gear').classList.toggle('active', tab === 'gear');
-  document.getElementById('tab-char-roster').classList.toggle('active', tab === 'roster');
-  renderChar();
+activeCharTab = tab;
+['character', 'magic', 'rank', 'promotion', 'potential'].forEach(t => {
+const el = document.getElementById('tab-char-' + t);
+if (el) el.classList.toggle('active', t === tab);
+});
+renderChar();
+}
+function renderChar() {
+if (typeof ensureCharState === 'function') ensureCharState();
+const curRank = RANK_LADDER[state.rankIdx] ? RANK_LADDER[state.rankIdx].rank : 'E';
+document.getElementById('char-summary').textContent =
+`Ник: ${state.nickname} | Ур: ${state.lvl}/150 | БР: ${state.br} | Ранг: ${curRank} | 💠 ${state.crystals} | 🍎 ${state.fruits} | ⚡ стихий: ${state.elementEnergy}`;
+document.getElementById('roster-count') && (document.getElementById('roster-count').textContent = state.ownedHeroes.length);
+const box = document.getElementById('char-tab-content');
+if (activeCharTab === 'character') renderCharTabCharacter(box);
+else if (activeCharTab === 'magic') renderCharTabMagic(box);
+else if (activeCharTab === 'rank') renderCharTabRank(box);
+else if (activeCharTab === 'promotion') renderCharTabPromotion(box);
+else if (activeCharTab === 'potential') renderCharTabPotential(box);
+}
 }
 
 function renderChar() {
