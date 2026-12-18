@@ -322,3 +322,15 @@ html, body {
 .pot-big { font-size: 26px; font-weight: 900; text-align: center; color: #ff5555; text-shadow: 0 0 10px rgba(255,60,60,0.8); }
 .pot-status { text-align: center; font-size: 14px; font-weight: bold; margin: 4px 0; }
 .pot-pending { background: rgba(0,80,40,0.35); border: 1px solid #4ade80; border-radius: 6px; padding: 6px; margin-top: 6px; text-align: center; }
+/* NPC МИРА (ТАВЕРНА) */
+.npc-mira .sp-hair { background: #f5f5f5; }
+.npc-mira .sp-torso { background: #6b21a8; }
+
+/* ВКЛАДКИ РАНГА */
+.rank-main-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+
+/* АДАПТИВ ДЛЯ НОВЫХ КНОПОК HUD */
+@media (max-width: 660px) {
+.nav-btn { width: 21%; min-width: 42px; font-size: 7.5px; }
+.nav-btn span.ico { font-size: 13px; }
+}
