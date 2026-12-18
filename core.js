@@ -25,9 +25,9 @@ const levelMilestones = [
   { lvl: 2, title: '🍺 Таверна (Мира)', desc: 'Найм за эмблемы (3+ страницы), Аукцион за золото, «Догадка» и Бар' },
   { lvl: 3, title: '✡️ Слот отряда №2', desc: 'Можно поставить 2-го героя в пентаграмму' },
   { lvl: 4, title: '🏪 Магазин + Этап 2', desc: 'Покупки за золото и босс Вулкан' },
-  { lvl: 5, title: '✨ Прокачка Пентаграммы + Слот №3 + Ранг', desc: 'Усиление строя, открытие окна Ранга' },
+  { lvl: 5, title: '✨ Пентаграмма Ур.2 + Слот №3 + Ранг мага', desc: 'Усиление строя, открытие окна Ранга (🏅)' },
   { lvl: 6, title: '🏰 Гильдия «Хвост Феи»', desc: 'Вклад серебра в гильдию для роста БР' },
-  { lvl: 8, title: '💎 Ивенты за золото + Магия + Этап 3', desc: 'Клад Дракона, Призыв мага, Благословение, Гажил и окно Магии' },
+  { lvl: 8, title: '💎 Ивенты + Магия + Этап 3', desc: 'Клад Дракона, Призыв мага, Благословение, окно Магии (✨)' },
   { lvl: 10, title: '✡️ Слот отряда №4', desc: 'Расширение строя до 4 бойцов' },
   { lvl: 15, title: '🗼 Слот №5 + Райская башня (Этап 4)', desc: 'Босс Джерар и 5-й боец' },
   { lvl: 20, title: '★ ЦЕНТР ПЕНТАГРАММЫ (6-й боец)', desc: 'Открыт центральный круг (+25% урона)' },
@@ -82,19 +82,20 @@ const defaultState = {
   ownedHeroes: ['zeref'], heroStars: { zeref: 1 }, heroBonusLvls: { zeref: 0 },
   squad: ['zeref', '', '', '', '', ''],
   auction: createAuctionState(getAuctionPool()[0]),
-  // ===== НОВЫЕ ПОЛЯ: РАНГ / МАГИЯ / ТРЕНИРОВКИ / ПОТЕНЦИАЛ =====
+  // ===== НОВЫЕ ПОЛЯ ДЛЯ НОВОГО ДИЗАЙНА И VIP =====
   elementEnergy: 0, reputation: 0, rankIdx: 0, rankOrders: 0, rankDailyDate: '',
-  crystals: 0, fruits: 1,
+  crystals: 0, fruits: 1, honor: 0, 
   mats: { storm: 0, tear: 0, heart: 0, core: 0 },
   heroTrain: {}, heroSkills: {}, heroPot: {}, heroPromoted: {},
   charSel: 'zeref', magicSel: 'zeref', rankSel: 'zeref', potSel: 'zeref',
   promoSel: null, trainMode: 'normal', magicCatTab: 'magic',
+  vipLvl: 0, vipLastClaim: '', // VIP система
   items: [
     makeHeroCardItem('sherry', 1),
-    { id: 6, name: "Карта энергии", qty: 3, cls: "Особый ресурс", skill: "Прибавляет +50 энергии без лимита (хоть до 100 000+).", usable: "Пополнить (+50 ⚡)" },
-    { id: 5, name: "Карта смены имени", qty: 2, cls: "Особый предмет", skill: "Позволяет сменить игровой никнейм.", usable: "Сменить никнейм" },
-    { id: 2, name: "Камень магии", qty: 2, cls: "Материал", skill: "Даёт +60 БР при использовании.", usable: "Усилить (+60 БР)" },
-    { id: 3, name: "Свиток опыта", qty: 2, cls: "Расходник", skill: "Даёт +150 опыта герою.", usable: "Использовать (+150 опыта)" }
+    { id: 6, name: "Карта энергии", qty: 3, cls: "Особый ресурс", skill: "Прибавляет +50 энергии без лимита.", usable: "Пополнить (+50 ⚡)" },
+    { id: 5, name: "Карта смены имени", qty: 2, cls: "Особый предмет", skill: "Смена никнейма.", usable: "Сменить никнейм" },
+    { id: 2, name: "Камень магии", qty: 2, cls: "Материал", skill: "+60 БР.", usable: "Усилить (+60 БР)" },
+    { id: 3, name: "Свиток опыта", qty: 2, cls: "Расходник", skill: "+150 опыта.", usable: "Использовать (+150 опыта)" }
   ]
 };
 
@@ -121,9 +122,10 @@ try {
     if (!state.lastEnergyAt) state.lastEnergyAt = Date.now();
     if (state.elementEnergy === undefined) state.elementEnergy = 0;
     if (state.reputation === undefined) state.reputation = 0;
+    if (state.honor === undefined) state.honor = 0;
+    if (state.vipLvl === undefined) state.vipLvl = 0;
+    if (state.vipLastClaim === undefined) state.vipLastClaim = '';
     if (state.rankIdx === undefined) state.rankIdx = 0;
-    if (state.rankOrders === undefined) state.rankOrders = 0;
-    if (state.rankDailyDate === undefined) state.rankDailyDate = '';
     if (state.crystals === undefined) state.crystals = 0;
     if (state.fruits === undefined) state.fruits = 1;
     state.nextExp = calcNextExp(state.lvl);
@@ -168,8 +170,9 @@ function processEnergyRegen(isStartup) {
 
 function updateEnergyRegenText() {
   const el = document.getElementById('ui-regen-text');
+  if (!el) return;
   if (state.stamina >= 100) {
-    el.textContent = state.stamina > 100 ? '⚡ Запас >100 (пауза)' : '⚡ Полная (100)';
+    el.textContent = state.stamina > 100 ? '⚡ Запас >100 (пауза)' : '⚡ Полная';
     el.style.color = '#80f3ff';
   } else {
     const remainSec = Math.ceil(Math.max(0, ENERGY_REGEN_MS - (Date.now() - state.lastEnergyAt)) / 1000);
@@ -198,30 +201,40 @@ function gainExp(amount) {
 }
 
 function updateHUD() {
-  document.getElementById('ui-lvl').textContent = state.lvl;
-  document.getElementById('ui-lvl-text').textContent = state.lvl >= MAX_LEVEL ? 'MAX' : `${state.lvl}/150`;
+  // Левая панель нового дизайна
+  document.getElementById('ui-lvl-circle').textContent = state.lvl;
   document.getElementById('ui-nick').textContent = state.nickname;
-  document.getElementById('ui-avatar').childNodes[0].nodeValue = state.nickname.slice(0, 2).toUpperCase();
-  document.getElementById('player-name-label').textContent = state.nickname;
-  document.getElementById('player-title').textContent = getTitleByLevel(state.lvl);
-  document.getElementById('modal-char-title').textContent = `Персонаж (${state.nickname})`;
-  document.getElementById('ui-gold').textContent = state.gold;
-  document.getElementById('ui-silver').textContent = state.silver;
-  document.getElementById('ui-br').textContent = state.br;
-  const stamBar = document.getElementById('ui-stam-bar');
-  stamBar.classList.toggle('overcharged', state.stamina > 100);
-  document.getElementById('ui-stam-fill').style.width = Math.min(100, state.stamina) + '%';
+  document.getElementById('ui-br').textContent = state.br.toLocaleString();
+  document.getElementById('ui-gold').textContent = state.gold.toLocaleString();
+  document.getElementById('ui-silver').textContent = state.silver.toLocaleString();
+  document.getElementById('ui-rep').textContent = state.reputation.toLocaleString();
+  document.getElementById('ui-honor').textContent = state.honor.toLocaleString();
+  
+  // Кнопка VIP
+  const vipBtn = document.getElementById('ui-vip-btn');
+  if (vipBtn && typeof getVipData === 'function') {
+    const vipData = getVipData();
+    vipBtn.textContent = vipData.name;
+    vipBtn.style.background = state.vipLvl > 0 ? 'linear-gradient(180deg, #d4af37, #8a6d3b)' : 'linear-gradient(180deg, #555, #333)';
+  }
+  
+  // Энергия (правая панель)
+  const stamPct = Math.min(100, state.stamina);
+  document.getElementById('ui-stam-fill').style.width = stamPct + '%';
   document.getElementById('ui-stam-text').textContent = `${state.stamina} / 100`;
   updateEnergyRegenText();
-  const expPct = state.lvl >= MAX_LEVEL ? 100 : Math.min(100, (state.exp / state.nextExp) * 100);
-  document.getElementById('ui-exp-fill').style.width = expPct + '%';
-  document.getElementById('ui-exp-text').textContent = state.lvl >= MAX_LEVEL ? 'MAX LVL' : `${state.exp} / ${state.nextExp} EXP`;
+  
+  // Цель уровня и квесты
   const nextM = levelMilestones.find(m => m.lvl > state.lvl);
   document.getElementById('next-unlock-text').textContent = nextM ? `Ур. ${nextM.lvl}: ${nextM.title}` : 'Все функции открыты!';
   document.getElementById('quest-text').textContent = `Побед в бою: ${state.questWins}`;
+  
+  // Бафф таверны
   const buffEl = document.getElementById('tavern-buff-hud');
   buffEl.style.display = state.tavernBuffTurns > 0 ? 'block' : 'none';
   if (state.tavernBuffTurns > 0) buffEl.textContent = `🔥 Эль таверны: ${state.tavernBuffTurns} боя`;
+  
+  // Блокировки кнопок навигации
   toggleLockBtn('btn-nav-rank', 'lock-rank', state.lvl >= 5);
   toggleLockBtn('btn-nav-magic', 'lock-magic', state.lvl >= 8);
   toggleLockBtn('btn-nav-shop', 'lock-shop', state.lvl >= 4);
