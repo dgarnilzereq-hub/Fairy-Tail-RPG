@@ -20,39 +20,8 @@
                 linear-gradient(180deg, #5293c4 0%, #99d3ee 40%, #6d737d 40%, #b7bec7 68%, #8f96a0 100%);
     will-change: transform;
   }
-  /* Скрываем старые домики-заглушки и полосы дороги */
   .sky-clouds, .buildings-row, .stall { display: none; }
   #street { position: absolute; top: 42%; left: 0; width: 100%; height: 58%; background: transparent; }
-
-  .sky-clouds {
-    position: absolute; top: 5%; left: 0; width: 100%; height: 20%;
-    background: radial-gradient(circle at 200px 40px, rgba(255,255,255,0.6) 0, transparent 70px),
-                radial-gradient(circle at 750px 30px, rgba(255,255,255,0.5) 0, transparent 90px),
-                radial-gradient(circle at 1400px 45px, rgba(255,255,255,0.5) 0, transparent 80px);
-    pointer-events: none;
-  }
-  .buildings-row {
-    position: absolute; top: 10%; left: 0; width: 100%; height: 32%; display: flex; gap: 45px; padding-left: 60px; pointer-events: none;
-  }
-  .house {
-    position: relative; width: 240px; height: 100%; background: #e8dfd1; border: 3px solid #4a3728;
-    border-radius: 4px 4px 0 0; box-shadow: inset 0 -10px 0 rgba(0,0,0,0.12);
-  }
-  .house::before {
-    content: ""; position: absolute; top: -24px; left: -10px; right: -10px; height: 28px;
-    background: #8a3324; border: 3px solid #3d1812; transform: skewX(-6deg);
-  }
-  .house.blue::before { background: #2c648f; border-color: #163752; }
-  .house-sign {
-    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
-    background: #3d2716; border: 2px solid #d4af37; color: #ffd700; padding: 2px 10px; font-weight: bold; font-size: 11px; white-space: nowrap;
-  }
-  .house-door { position: absolute; bottom: 0; left: 30px; width: 52px; height: 68%; background: #4a6b82; border: 3px solid #2c2017; }
-  .house-win { position: absolute; top: 38%; right: 30px; width: 58px; height: 42px; background: #9fd8f5; border: 3px solid #4a3728; }
-  .stall {
-    position: absolute; top: 38%; width: 70px; height: 34px; background: #6b4423;
-    border: 2px solid #331e0e; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px;
-  }
 
   /* ===== ПЕРСОНАЖИ В ГОРОДЕ ===== */
   .entity {
@@ -81,7 +50,6 @@
 
   .sp-head { width: 24px; height: 24px; background: #ffd4b3; border: 2px solid #2b1d14; border-radius: 50%; margin: 0 auto; position: relative; }
   .sp-hair { position: absolute; top: -5px; left: -3px; right: -3px; height: 15px; background: #5c3317; border-radius: 10px 10px 2px 2px; border: 1px solid #2b1d14; }
-  .sp-scarf { width: 22px; height: 7px; background: #c92a2a; margin: -2px auto 0; border-radius: 3px; border: 1px solid #400; }
   .sp-torso { width: 26px; height: 22px; background: #2d2d34; border: 2px solid #111; border-radius: 4px; margin: 0 auto; position: relative; }
   .sp-legs { width: 22px; height: 16px; margin: 0 auto; display: flex; justify-content: space-between; }
   .sp-leg { width: 8px; height: 100%; background: #8f623c; border: 1px solid #222; border-radius: 0 0 3px 3px; }
@@ -128,30 +96,32 @@
   }
   .lvl-badge {
     position: absolute; bottom: -4px; left: -4px; background: #1c1c1c; border: 1px solid #ffd700;
-    border-radius: 50%; width: 20px; height: 20px; font-size: 10px; display: flex; align-items: center; justify-content: center; color: #ffd700;
+    border-radius: 50%; min-width: 22px; height: 20px; padding: 0 3px; font-size: 10px; display: flex; align-items: center; justify-content: center; color: #ffd700;
   }
   .stats-top { display: flex; flex-direction: column; gap: 2px; }
   .row-inline { display: flex; gap: 6px; align-items: center; font-size: 11px; flex-wrap: wrap; }
   .vip { background: #6b4c00; color: #ffd700; padding: 0 4px; border-radius: 3px; font-weight: bold; font-size: 10px; }
   .br { color: #ff7733; font-weight: bold; font-size: 12px; }
+  .exp-mini { width: 92px; height: 6px; background: #1f1f24; border: 1px solid #555; border-radius: 4px; overflow: hidden; }
+  .exp-mini-fill { height: 100%; background: linear-gradient(90deg, #9d4edd, #e0aaff); transition: width 0.3s; }
   .stamina-bar { width: 92px; height: 11px; background: #262626; border: 1px solid #666; border-radius: 6px; overflow: hidden; position: relative; }
   .stamina-fill { height: 100%; background: linear-gradient(90deg, #3ea828, #88f542); transition: width 0.3s; }
   .stamina-text { position: absolute; inset: 0; font-size: 9px; text-align: center; line-height: 10px; text-shadow: 1px 1px #000; }
 
   .top-right { display: flex; gap: 5px; align-items: flex-start; }
   .circle-btn {
-    width: 36px; height: 36px; border-radius: 50%; border: 2px solid #d4af37; flex-shrink: 0;
+    width: 40px; height: 40px; border-radius: 50%; border: 2px solid #d4af37; flex-shrink: 0;
     background: radial-gradient(circle, #593f24, #21160c); color: #ffd700;
-    font-size: 9px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; text-align: center;
+    font-size: 9px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; text-align: center; line-height: 1.05;
   }
   .minimap {
-    width: 86px; height: 48px; background: rgba(15, 28, 18, 0.88); border: 2px solid #b8860b;
+    width: 92px; height: 48px; background: rgba(15, 28, 18, 0.88); border: 2px solid #b8860b;
     border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   }
   .minimap b { color: #ffd700; font-size: 11px; }
 
-  .right-panel { position: absolute; top: 68px; right: 6px; width: 158px; display: flex; flex-direction: column; gap: 5px; }
-  .panel-box { background: rgba(15, 15, 20, 0.8); border: 1px solid #8a6d3b; border-radius: 6px; padding: 5px 7px; font-size: 10px; }
+  .right-panel { position: absolute; top: 68px; right: 6px; width: 168px; display: flex; flex-direction: column; gap: 5px; }
+  .panel-box { background: rgba(15, 15, 20, 0.84); border: 1px solid #8a6d3b; border-radius: 6px; padding: 5px 7px; font-size: 10px; }
   .panel-box h4 { margin: 0 0 3px 0; color: #ffd700; font-size: 11px; }
 
   .hud-bottom {
@@ -172,35 +142,45 @@
     background: rgba(20, 14, 10, 0.88); border: 2px solid #b8860b; border-radius: 8px; padding: 4px;
   }
   .nav-btn {
-    width: 50px; height: 42px; background: linear-gradient(180deg, #5c3e24, #2b1b0d);
-    border: 1px solid #d4af37; border-radius: 6px; color: #ffe4a1; font-size: 9px;
+    width: 49px; height: 42px; background: linear-gradient(180deg, #5c3e24, #2b1b0d);
+    border: 1px solid #d4af37; border-radius: 6px; color: #ffe4a1; font-size: 8.5px; position: relative;
     display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; gap: 2px;
   }
   .nav-btn span.ico { font-size: 14px; line-height: 14px; }
   .nav-btn:active { transform: scale(0.94); }
   .nav-btn.battle-btn { background: linear-gradient(180deg, #a62626, #4a0e0e); border-color: #ff6666; color: #fff; }
+  .nav-btn.locked { opacity: 0.55; filter: grayscale(0.7); }
+  .nav-lock { position: absolute; top: 1px; right: 2px; font-size: 8px; color: #ff8888; }
 
   @media (max-width: 660px) {
     .minimap { display: none; }
-    .right-panel { top: 64px; width: 136px; }
+    .right-panel { top: 64px; width: 144px; }
     .hud-bottom { flex-direction: column; align-items: stretch; }
     .chat-box { width: 100%; }
-    .bottom-right { justify-content: space-around; }
-    .nav-btn { width: 15%; min-width: 48px; }
+    .bottom-right { justify-content: center; }
+    .nav-btn { width: 13%; min-width: 44px; }
   }
 
   /* ===== МОДАЛЬНЫЕ ОКНА ===== */
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60; align-items: center; justify-content: center; padding: 6px; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 60; align-items: center; justify-content: center; padding: 6px; }
   .modal.active { display: flex; }
   .win-box {
-    width: 96%; max-width: 600px; max-height: 92%; background: #241912;
+    width: 96%; max-width: 620px; max-height: 92%; background: #241912;
     border: 3px solid #c9973e; border-radius: 10px; display: flex; flex-direction: column; padding: 10px; overflow: hidden;
   }
   .win-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #6b4c26; padding-bottom: 5px; margin-bottom: 6px; }
   .win-header h3 { margin: 0; color: #ffd700; font-size: 14px; }
   .close-btn { background: #900; color: #fff; border: 1px solid #f66; border-radius: 4px; width: 26px; height: 26px; font-weight: bold; cursor: pointer; }
 
-  /* Рюкзак и Персонаж */
+  /* Списки и карточки */
+  .scroll-body { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
+  .gear-card { background: rgba(0,0,0,0.45); border: 1px solid #6b4c26; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 5px; justify-content: space-between; }
+  .btn-gold { background: linear-gradient(180deg, #b87b1e, #6e4509); border: 1px solid #ffd700; color: #fff; padding: 6px 8px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; }
+  .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-silver { background: linear-gradient(180deg, #4b5563, #1f2937); border: 1px solid #cbd5e1; color: #fff; padding: 6px 8px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; }
+
+  /* Рюкзак */
   .backpack-content { display: flex; gap: 10px; flex: 1; overflow: hidden; min-height: 200px; }
   .inv-grid { flex: 1.2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-content: start; overflow-y: auto; }
   .inv-slot {
@@ -215,9 +195,6 @@
     padding: 8px; font-size: 11px; overflow-y: auto; display: flex; flex-direction: column; justify-content: space-between;
   }
   .item-details h4 { margin: 0 0 6px 0; color: #ff9933; }
-  .char-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow-y: auto; }
-  .gear-card { background: rgba(0,0,0,0.45); border: 1px solid #6b4c26; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
-  .btn-gold { background: linear-gradient(180deg, #b87b1e, #6e4509); border: 1px solid #ffd700; color: #fff; padding: 5px 8px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; }
 
   /* ===== ОКНО СТРОЙ: ПЕНТАГРАММА 5 + 1 ЦЕНТР ===== */
   .squad-layout { display: flex; gap: 10px; flex: 1; overflow: hidden; min-height: 230px; }
@@ -225,9 +202,8 @@
     flex: 1.2; position: relative; background: radial-gradient(circle, #2a1c38, #120d17);
     border: 2px solid #7d5c2c; border-radius: 8px; min-height: 210px;
   }
-  .pentagram-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .pent-slot {
-    position: absolute; width: 62px; height: 42px; transform: translate(-50%, -50%);
+    position: absolute; width: 64px; height: 42px; transform: translate(-50%, -50%);
     background: rgba(15, 22, 35, 0.88); border: 2px solid #7fd4ff; border-radius: 8px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-size: 9px; text-align: center; cursor: pointer; padding: 2px; box-shadow: 0 0 8px rgba(127, 212, 255, 0.35);
@@ -236,8 +212,10 @@
     border-color: #ffd700; background: rgba(65, 38, 10, 0.92);
     box-shadow: 0 0 14px rgba(255, 215, 0, 0.7);
   }
+  .pent-slot.locked-slot { border-color: #555; background: rgba(25,25,25,0.85); box-shadow: none; }
   .pent-slot b { color: #fff; font-size: 9px; line-height: 1.1; }
   .pent-slot span { color: #8ef542; font-size: 8px; }
+  .pent-slot.locked-slot span { color: #ff8888; }
   .hero-pool { flex: 1; display: flex; flex-direction: column; gap: 5px; overflow-y: auto; }
   .hero-pick {
     background: rgba(0,0,0,0.5); border: 1px solid #6b4c26; border-radius: 6px; padding: 6px;
@@ -253,6 +231,14 @@
     border: 3px solid #d4af37; border-radius: 10px; position: relative;
     display: flex; flex-direction: column; justify-content: space-between; padding: 6px 10px; overflow: hidden;
   }
+  .stage-bar { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 2px; }
+  .stage-chip {
+    background: #1b1410; border: 1px solid #6b4c26; color: #ddd; border-radius: 5px;
+    padding: 3px 7px; font-size: 10px; white-space: nowrap; cursor: pointer;
+  }
+  .stage-chip.active { border-color: #ffd700; background: #593b14; color: #ffd700; font-weight: bold; }
+  .stage-chip.locked { opacity: 0.45; cursor: not-allowed; }
+
   .battle-bars { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .team-hp-wrap { flex: 1; background: #222; border: 2px solid #b8860b; border-radius: 8px; height: 20px; position: relative; overflow: hidden; }
   .team-hp-fill { height: 100%; transition: width 0.25s; }
@@ -270,7 +256,6 @@
   .team-zone { flex: 1; position: relative; }
   .battle-pentagram-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-  /* Питомец Хэппи слева в бою */
   .battle-happy {
     position: absolute; left: 2%; bottom: 12%; width: 28px; height: 28px;
     background: #3aa0e8; border: 2px solid #fff; border-radius: 50%;
@@ -278,13 +263,11 @@
     box-shadow: 0 0 10px #55ccff; animation: floatPet 1s ease-in-out infinite alternate; z-index: 8;
   }
 
-  /* Бойцы на точках пентаграммы */
   .bfighter {
     position: absolute; width: 56px; height: 66px; transform: translate(-50%, -82%);
     display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
     transition: transform 0.2s, opacity 0.3s;
   }
-  .bfighter.dead { opacity: 0.25; filter: grayscale(1); }
   .bf-tag {
     position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
     white-space: nowrap; text-align: center; pointer-events: none;
@@ -318,31 +301,26 @@
   .battle-controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
   .btn-action { padding: 7px 12px; border: 2px solid #ffd700; border-radius: 6px; background: #8b2222; color: #fff; font-weight: bold; cursor: pointer; font-size: 11px; }
   .btn-action:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .unlock-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 6px 8px; border-radius: 6px; background: rgba(0,0,0,0.4); border: 1px solid #594126; font-size: 11px;
+  }
+  .unlock-row.done { border-color: #4ade80; background: rgba(20, 60, 30, 0.35); }
 </style>
 </head>
 <body>
 
 <div id="viewport">
   <div id="world-track">
-    <div class="sky-clouds"></div>
-    <div class="buildings-row">
-      <div class="house blue"><div class="house-sign">Гильдия Хвост Феи</div><div class="house-door"></div><div class="house-win"></div></div>
-      <div class="house"><div class="house-sign">Лавка кристаллов</div><div class="house-door"></div><div class="house-win"></div></div>
-      <div class="house blue"><div class="house-sign">Таверна</div><div class="house-door"></div><div class="house-win"></div></div>
-      <div class="house"><div class="house-sign">Кузня Магии</div><div class="house-door"></div><div class="house-win"></div></div>
-      <div class="house blue"><div class="house-sign">Арена Магнолии</div><div class="house-door"></div><div class="house-win"></div></div>
-    </div>
-    <div class="stall" style="left: 520px;">🍎🍉</div>
-    <div class="stall" style="left: 1220px;">💎🔮</div>
-
     <div id="street">
-      <div class="entity npc npc-romeo" style="left: 260px; top: 34%;" onclick="addChat('Ромео', 'В «Строе» можно поставить 6-го героя в центр круга!')">
+      <div class="entity npc npc-romeo" style="left: 260px; top: 34%;" onclick="addChat('Ромео', 'С 2 ур. открыта Таверна за серебро, а с 6 ур. — Гильдия!')">
         <span class="char-label">Ромео</span>
         <div class="sprite"><div class="sp-head"><div class="sp-hair"></div></div><div class="sp-torso"></div><div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div></div>
         <div class="shadow"></div>
       </div>
 
-      <div class="entity npc npc-lucy" style="left: 690px; top: 48%;" onclick="addChat('Люси', 'В Рюкзаке можно усилить ключи духов!')">
+      <div class="entity npc npc-lucy" style="left: 690px; top: 48%;" onclick="addChat('Люси', 'В Рюкзаке есть Карта смены имени — используй её, чтобы сменить ник!')">
         <span class="char-label">Люси</span>
         <div class="sprite"><div class="sp-head"><div class="sp-hair"></div></div><div class="sp-torso"></div><div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div></div>
         <div class="shadow"></div>
@@ -350,19 +328,19 @@
 
       <div class="entity npc npc-makarov" style="left: 1080px; top: 36%;" onclick="openBattle()">
         <span class="quest-mark">?</span>
-        <span class="char-label">Макаров (Квест)</span>
+        <span class="char-label">Макаров (Бой)</span>
         <div class="sprite"><div class="sp-head"><div class="sp-hair"></div></div><div class="sp-torso"></div><div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div></div>
         <div class="shadow"></div>
       </div>
 
-      <div class="entity npc" style="left: 1620px; top: 45%;" onclick="buyStamina()">
-        <span class="char-label">Торговец (Энергия)</span>
+      <div class="entity npc" style="left: 1620px; top: 45%;" onclick="openModal('modal-shop')">
+        <span class="char-label">Торговец (Золото)</span>
         <div class="sprite"><div class="sp-head"><div class="sp-hair"></div></div><div class="sp-torso"></div><div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div></div>
         <div class="shadow"></div>
       </div>
 
       <div class="entity" id="player">
-        <div class="char-label"><span class="title">Владыка Фиора</span><span class="name">варвар</span></div>
+        <div class="char-label"><span class="title" id="player-title">Маг Фиора</span><span class="name" id="player-name-label">Zeref</span></div>
         <div class="pet-happy">😺</div>
         <div class="sprite" id="player-sprite">
           <img src="img/hero.png" alt="Герой" style="width:100%; height:100%; object-fit:contain; pointer-events:none;">
@@ -377,28 +355,44 @@
 <div class="hud-layer">
   <div class="hud-top">
     <div class="top-left">
-      <div class="avatar">Кан<div class="lvl-badge" id="ui-lvl">94</div></div>
+      <div class="avatar" id="ui-avatar">Z<div class="lvl-badge" id="ui-lvl">1</div></div>
       <div class="stats-top">
-        <div class="row-inline"><b>варвар</b> <span class="vip">VIP2</span><span>🪙 <span id="ui-gold">249</span></span><span>⚪ <span id="ui-silver">14774</span></span></div>
-        <div class="row-inline"><span class="br">БР: <span id="ui-br">700238</span></span><div class="stamina-bar"><div class="stamina-fill" id="ui-stam-fill"></div><div class="stamina-text" id="ui-stam-text">65 / 100</div></div></div>
+        <div class="row-inline"><b id="ui-nick">Zeref</b> <span class="vip">Ур.<span id="ui-lvl-text">1/150</span></span><span>🪙 <span id="ui-gold">50</span></span><span>⚪ <span id="ui-silver">500</span></span></div>
+        <div class="row-inline">
+          <span class="br">БР: <span id="ui-br">100</span></span>
+          <div class="stamina-bar"><div class="stamina-fill" id="ui-stam-fill"></div><div class="stamina-text" id="ui-stam-text">100 / 100</div></div>
+        </div>
+        <div class="row-inline">
+          <div class="exp-mini"><div class="exp-mini-fill" id="ui-exp-fill"></div></div>
+          <span style="font-size:9px; color:#d8b4fe;" id="ui-exp-text">0 / 100 EXP</span>
+        </div>
       </div>
     </div>
     <div class="top-right">
-      <div class="circle-btn" onclick="openBattle()">Арена</div>
-      <div class="circle-btn" onclick="openModal('modal-events')">Меню</div>
+      <div class="circle-btn" onclick="openModal('modal-unlocks')">Путь<br>150</div>
+      <div class="circle-btn" onclick="openModal('modal-events')">Ивенты</div>
       <div class="minimap"><b>Магнолия</b><span style="font-size:9px; color:#8ef542;" id="ui-coords">X: 450</span></div>
     </div>
   </div>
 
   <div class="right-panel">
-    <div class="panel-box"><h4>Задание (Основное)</h4><div id="quest-text">Побед над Хэйдсом: 0 / 3</div><div style="color:#5aff89; margin-top:2px;">Идите вправо к Макарову</div></div>
-    <div class="panel-box"><h4>Режим AFK...</h4><div>Опыт: <span id="afk-exp" style="color:#5aff89;">0</span></div><div>Время: <span id="afk-time">00:00</span></div></div>
+    <div class="panel-box">
+      <h4>Цель уровня</h4>
+      <div id="next-unlock-text" style="color:#ffd700;">Ур. 2: Таверна</div>
+      <div id="quest-text" style="color:#ccc; margin-top:2px;">Побед в бою: 0 / 3</div>
+    </div>
+    <div class="panel-box">
+      <h4>Режим AFK...</h4>
+      <div>Опыт: <span id="afk-exp" style="color:#5aff89;">0</span></div>
+      <div>Время: <span id="afk-time">00:00</span></div>
+      <div id="tavern-buff-hud" style="color:#ff9f43; display:none;">🔥 Бафф таверны: +25%</div>
+    </div>
   </div>
 
   <div class="hud-bottom">
     <div class="chat-box" id="chat-box">
       <div class="chat-header" onclick="document.getElementById('chat-box').classList.toggle('collapsed')"><span>💬 Чат (нажми чтобы свернуть)</span><span>▼</span></div>
-      <div class="chat-log" id="chat-log"><div><span style="color:#ff9900;">[Система]</span> Отряд расширен до 6 бойцов (центр пентаграммы)!</div></div>
+      <div class="chat-log" id="chat-log"><div><span style="color:#ff9900;">[Система]</span> Старт: Ур. 1, БР 100. Прокачка до 150 ур. открывает новые функции!</div></div>
       <div class="chat-input-row"><input type="text" id="chat-input" placeholder="Сообщение..."><button onclick="sendChat()">Отпр.</button></div>
     </div>
 
@@ -406,27 +400,37 @@
       <div class="nav-btn" onclick="openModal('modal-char')"><span class="ico">🧙</span>Персонаж</div>
       <div class="nav-btn" onclick="openModal('modal-backpack')"><span class="ico">🎒</span>Рюкзак</div>
       <div class="nav-btn" onclick="openModal('modal-squad')"><span class="ico">✡️</span>Строй 6</div>
+      <div class="nav-btn" id="btn-nav-tavern" onclick="openModal('modal-tavern')"><span class="ico">🍺</span>Таверна<span class="nav-lock" id="lock-tavern">🔒2</span></div>
+      <div class="nav-btn" id="btn-nav-guild" onclick="openModal('modal-guild')"><span class="ico">🏰</span>Гильдия<span class="nav-lock" id="lock-guild">🔒6</span></div>
+      <div class="nav-btn" id="btn-nav-shop" onclick="openModal('modal-shop')"><span class="ico">🏪</span>Магазин<span class="nav-lock" id="lock-shop">🔒4</span></div>
       <div class="nav-btn battle-btn" onclick="openBattle()"><span class="ico">⚔️</span>Бой</div>
-      <div class="nav-btn" onclick="buyStamina()"><span class="ico">🏪</span>Магазин</div>
     </div>
   </div>
 </div>
 
-<!-- ===== ОКНО: ПЕРСОНАЖ ===== -->
+<!-- ===== ОКНО: ПЕРСОНАЖ (ТРАТА СЕРЕБРА НА ШМОТ + СБРОС) ===== -->
 <div class="modal" id="modal-char">
   <div class="win-box">
-    <div class="win-header"><h3>Персонаж (варвар)</h3><button class="close-btn" onclick="closeModal('modal-char')">X</button></div>
-    <div id="char-summary" style="margin-bottom:8px; color:#8ef542; font-size:12px;"></div>
-    <div class="char-grid" id="gear-grid"></div>
-    <div style="margin-top:10px; text-align:right;"><button class="btn-gold" style="background:#522; border-color:#f66;" onclick="resetSave()">Сбросить сохранение</button></div>
+    <div class="win-header"><h3 id="modal-char-title">Персонаж (Zeref)</h3><button class="close-btn" onclick="closeModal('modal-char')">X</button></div>
+    <div id="char-summary" style="margin-bottom:8px; color:#8ef542; font-size:11px;"></div>
+    <div class="scroll-body">
+      <div class="card-grid" id="gear-grid"></div>
+    </div>
+    <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span style="font-size:10px; color:#aaa;">Прокачка шмота расходует только ⚪ Серебро.</span>
+      <button class="btn-gold" style="background:#522; border-color:#f66;" onclick="resetSave()">Сбросить до 1 ур. и 100 БР</button>
+    </div>
   </div>
 </div>
 
-<!-- ===== ОКНО: СТРОЙ (ПЕНТАГРАММА 5 + 1 ЦЕНТР) ===== -->
+<!-- ===== ОКНО: СТРОЙ (ПЕНТАГРАММА 5 + 1 ЦЕНТР И УЛУЧШЕНИЕ ЗА СЕРЕБРО) ===== -->
 <div class="modal" id="modal-squad">
   <div class="win-box">
-    <div class="win-header"><h3>Строй: Пентаграмма (5 по кругу + 6-й в Центре)</h3><button class="close-btn" onclick="closeModal('modal-squad')">X</button></div>
-    <div style="font-size:10px; color:#ffd700; margin-bottom:6px;" id="squad-hint">1) Выберите героя справа → 2) Нажмите на круг пентаграммы слева (Центр даёт +20% атаки!)</div>
+    <div class="win-header"><h3>Строй: Пентаграмма (Ур.<span id="pent-lvl">1</span>)</h3><button class="close-btn" onclick="closeModal('modal-squad')">X</button></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+      <span style="font-size:10px; color:#ffd700;">Слоты открываются с уровнем! Бонус пентаграммы: <b id="pent-bonus">+0%</b></span>
+      <button class="btn-silver" id="btn-up-pent" onclick="upgradePentagram()">✡️ Улучшить пентаграмму</button>
+    </div>
     <div class="squad-layout">
       <div class="pentagram-editor" id="pentagram-editor"></div>
       <div class="hero-pool" id="hero-pool"></div>
@@ -445,23 +449,130 @@
   </div>
 </div>
 
-<!-- ===== ОКНО: СОБЫТИЯ ===== -->
-<div class="modal" id="modal-events">
+<!-- ===== ОКНО: СМЕНА НИКНЕЙМА (ЧЕРЕЗ КАРТУ ИЗ РЮКЗАКА) ===== -->
+<div class="modal" id="modal-rename">
   <div class="win-box" style="max-width:340px;">
-    <div class="win-header"><h3>События Магнолии</h3><button class="close-btn" onclick="closeModal('modal-events')">X</button></div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-      <button class="btn-gold" onclick="claimDaily()">🎁 Дневной вход (+50🪙)</button>
-      <button class="btn-gold" onclick="openBattle()">🔥 Райская башня</button>
-      <button class="btn-gold" onclick="buyStamina()">⚡ Купить энергию</button>
-      <button class="btn-gold" onclick="closeModal('modal-events')">💎 Клад Дракона</button>
+    <div class="win-header"><h3>🪪 Карта смены имени</h3><button class="close-btn" onclick="closeModal('modal-rename')">X</button></div>
+    <p style="margin:0 0 8px 0; font-size:11px; color:#ddd;">Введите новый никнейм (от 2 до 14 символов):</p>
+    <input type="text" id="rename-input" maxlength="14" placeholder="Новый ник..." style="padding:7px; background:#140e0a; border:1px solid #d4af37; color:#fff; border-radius:5px; margin-bottom:10px;">
+    <button class="btn-gold" onclick="confirmRename()">Применить (потратить 1 карту)</button>
+  </div>
+</div>
+
+<!-- ===== ОКНО: ТАВЕРНА (СЕРЕБРО, ОТКРЫТИЕ С 2 УР.) ===== -->
+<div class="modal" id="modal-tavern">
+  <div class="win-box" style="max-width:440px;">
+    <div class="win-header"><h3>🍺 Таверна Магнолии (⚪ Серебро)</h3><button class="close-btn" onclick="closeModal('modal-tavern')">X</button></div>
+    <div class="card-grid">
+      <div class="gear-card">
+        <b>🍖 Сытный ужин</b>
+        <span style="color:#ccc; font-size:10px;">Восстанавливает +40 энергии и даёт немного опыта.</span>
+        <button class="btn-silver" onclick="tavernAction('eat')">Заказать (80 ⚪)</button>
+      </div>
+      <div class="gear-card">
+        <b>🔥 Огненный эль</b>
+        <span style="color:#ccc; font-size:10px;">Бафф: +25% к урону отряда на следующие 3 боя!</span>
+        <button class="btn-silver" onclick="tavernAction('buff')">Выпить (150 ⚪)</button>
+      </div>
+      <div class="gear-card">
+        <b>📖 Рассказы магов</b>
+        <span style="color:#ccc; font-size:10px;">Послушать истории о магии и получить опыт.</span>
+        <button class="btn-silver" onclick="tavernAction('exp')">Послушать (120 ⚪)</button>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ===== ОКНО: БОЙ 6 НА 5 С ПЕНТАГРАММАМИ ===== -->
+<!-- ===== ОКНО: ГИЛЬДИЯ (ВКЛАД СЕРЕБРОМ, ОТКРЫТИЕ С 6 УР.) ===== -->
+<div class="modal" id="modal-guild">
+  <div class="win-box" style="max-width:440px;">
+    <div class="win-header"><h3>🏰 Гильдия «Хвост Феи» (⚪ Серебро)</h3><button class="close-btn" onclick="closeModal('modal-guild')">X</button></div>
+    <div id="guild-info" style="margin-bottom:8px; font-size:11px; color:#8ef542;"></div>
+    <div class="card-grid">
+      <div class="gear-card">
+        <b>Малый вклад</b>
+        <span style="color:#ccc; font-size:10px;">+50 опыта гильдии и +10 БР герою.</span>
+        <button class="btn-silver" onclick="donateGuild(100, 50, 10)">Вложить 100 ⚪</button>
+      </div>
+      <div class="gear-card">
+        <b>Большой вклад</b>
+        <span style="color:#ccc; font-size:10px;">+300 опыта гильдии и +60 БР герою.</span>
+        <button class="btn-silver" onclick="donateGuild(500, 300, 60)">Вложить 500 ⚪</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ОКНО: МАГАЗИН (ТОЛЬКО ЗА ЗОЛОТО, ОТКРЫТИЕ С 4 УР.) ===== -->
+<div class="modal" id="modal-shop">
+  <div class="win-box" style="max-width:500px;">
+    <div class="win-header"><h3>🏪 Премиум-магазин (🪙 Золото)</h3><button class="close-btn" onclick="closeModal('modal-shop')">X</button></div>
+    <div class="card-grid">
+      <div class="gear-card">
+        <b>⚡ Зелье энергии</b>
+        <span style="color:#ccc; font-size:10px;">Мгновенно восстанавливает энергию до 100/100.</span>
+        <button class="btn-gold" onclick="buyShop('stamina', 10)">Купить (10 🪙)</button>
+      </div>
+      <div class="gear-card">
+        <b>🪪 Карта смены имени</b>
+        <span style="color:#ccc; font-size:10px;">Добавляется в Рюкзак. Позволяет поменять никнейм.</span>
+        <button class="btn-gold" onclick="buyShop('rename', 25)">Купить (25 🪙)</button>
+      </div>
+      <div class="gear-card">
+        <b>📜 Свиток опыта</b>
+        <span style="color:#ccc; font-size:10px;">Добавляется в Рюкзак (+150 опыта при использовании).</span>
+        <button class="btn-gold" onclick="buyShop('scroll', 15)">Купить (15 🪙)</button>
+      </div>
+      <div class="gear-card">
+        <b>💎 Камень магии</b>
+        <span style="color:#ccc; font-size:10px;">Добавляется в Рюкзак (+60 БР при использовании).</span>
+        <button class="btn-gold" onclick="buyShop('stone', 20)">Купить (20 🪙)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ОКНО: ИВЕНТЫ (ТРАТЫ ЗОЛОТА) ===== -->
+<div class="modal" id="modal-events">
+  <div class="win-box" style="max-width:440px;">
+    <div class="win-header"><h3>✨ Ивенты Магнолии (🪙 Золото)</h3><button class="close-btn" onclick="closeModal('modal-events')">X</button></div>
+    <div class="card-grid">
+      <div class="gear-card">
+        <b>🎁 Дневной вход</b>
+        <span style="color:#ccc; font-size:10px;">Ежедневный подарок: +25 🪙 и +200 ⚪.</span>
+        <button class="btn-gold" onclick="claimDaily()">Забрать бесплатно</button>
+      </div>
+      <div class="gear-card">
+        <b>💎 Клад Дракона (С Ур. 8)</b>
+        <span style="color:#ccc; font-size:10px;">Случайный редкий приз: серебро, БР, свитки или карта ника!</span>
+        <button class="btn-gold" onclick="playDragonEvent()">Открыть сундук (20 🪙)</button>
+      </div>
+      <div class="gear-card">
+        <b>🔥 Благословение Феи (С Ур. 8)</b>
+        <span style="color:#ccc; font-size:10px;">Мощный ритуал события: +120 БР и +300 опыта.</span>
+        <button class="btn-gold" onclick="playBlessingEvent()">Участвовать (30 🪙)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ОКНО: ПУТЬ УРОВНЕЙ 1 - 150 ===== -->
+<div class="modal" id="modal-unlocks">
+  <div class="win-box" style="max-width:480px;">
+    <div class="win-header"><h3>📈 Путь развития (1 — 150 Ур.)</h3><button class="close-btn" onclick="closeModal('modal-unlocks')">X</button></div>
+    <div style="font-size:11px; color:#ddd; margin-bottom:6px;">
+      Каждый уровень увеличивает сложность прокачки, повышает БР и открывает новые возможности:
+    </div>
+    <div class="scroll-body" id="unlocks-list"></div>
+  </div>
+</div>
+
+<!-- ===== ОКНО: БОЙ ===== -->
 <div class="modal" id="modal-battle">
   <div class="battle-arena" id="battle-arena">
-    <div class="win-header"><h3>Элитное подземелье: Хэйдс</h3><button class="close-btn" onclick="closeModal('modal-battle')">X</button></div>
+    <div class="win-header"><h3 id="battle-title">Бой</h3><button class="close-btn" onclick="closeModal('modal-battle')">X</button></div>
+
+    <div class="stage-bar" id="stage-bar"></div>
 
     <div class="battle-bars">
       <div class="team-hp-wrap"><div class="team-hp-fill hp-left" id="hp-left-bar"></div><div class="team-hp-text" id="hp-left-text"></div></div>
@@ -475,9 +586,7 @@
     </div>
 
     <div class="battle-field" id="battle-field">
-      <!-- Левая пентаграмма (6 слотов) -->
       <div class="team-zone" id="left-zone"></div>
-      <!-- Правая пентаграмма (враги) -->
       <div class="team-zone" id="right-zone"></div>
     </div>
 
@@ -490,8 +599,8 @@
 </div>
 
 <script>
-  const SAVE_V3 = 'magnolia_rpg_v3';
-  const SAVE_V2 = 'magnolia_rpg_v2';
+  const SAVE_V4 = 'magnolia_rpg_v4';
+  const MAX_LEVEL = 150;
 
   const heroCatalog = [
     { name: 'zeref', role: 'Гл. герой', ico: '🔥', img: 'img/hero.png', color: '#a83c2b' },
@@ -502,66 +611,180 @@
     { name: 'Шерри', role: 'Марионетка', ico: '🧸', img: '', color: '#d69e2e' }
   ];
 
+  // Требования уровня для слотов пентаграммы (индекс 0..5)
+  const slotUnlockLvls = [1, 3, 5, 10, 15, 20];
+
+  // Список ключевых открытий по уровням
+  const levelMilestones = [
+    { lvl: 1, title: 'Базовые системы', desc: 'Город, Рюкзак, Карта смены имени, Шмот (серебро), Бой: Этап 1' },
+    { lvl: 2, title: '🍺 Таверна', desc: 'Отдых, опыт и бафф +25% урона за серебро' },
+    { lvl: 3, title: '✡️ Слот отряда №2', desc: 'Можно поставить 2-го героя в пентаграмму' },
+    { lvl: 4, title: '🏪 Магазин + Этап 2', desc: 'Покупки за золото и босс Вулкан' },
+    { lvl: 5, title: '✨ Прокачка Пентаграммы + Слот №3', desc: 'Усиление строя за серебро' },
+    { lvl: 6, title: '🏰 Гильдия «Хвост Феи»', desc: 'Вклад серебра в гильдию для роста БР' },
+    { lvl: 8, title: '💎 Ивенты за золото + Этап 3', desc: 'Клад Дракона, Благословение и бой с Гажилом' },
+    { lvl: 10, title: '✡️ Слот отряда №4', desc: 'Расширение строя до 4 бойцов' },
+    { lvl: 15, title: '🗼 Слот №5 + Райская башня (Этап 4)', desc: 'Босс Джерар и 5-й боец' },
+    { lvl: 20, title: '★ ЦЕНТР ПЕНТАГРАММЫ (6-й боец)', desc: 'Открыт центральный круг (+25% урона)' },
+    { lvl: 25, title: '💀 Этап 5: Хэйдс', desc: 'Элитный босс Сердца Гримуара' },
+    { lvl: 50, title: '🐉 Этап 6: Акнология', desc: 'Ранг Мага S-класса и Король Драконов' },
+    { lvl: 90, title: '👑 Этап 7: Бог Анкселам', desc: 'Легендарный босс и титул Богоубийцы' },
+    { lvl: 150, title: '🏆 МАКСИМУМ (150 Ур.)', desc: 'Титул «Бессмертный Владыка Фиора»' }
+  ];
+
+  const battleStages = [
+    { name: '1. Разбойник', minLvl: 1, hp: 250, dmgMin: 15, dmgMax: 24, silver: 120, exp: 45, br: 15, enemies: [{ name: 'Разбойник', ico: '🗡️', slot: 5 }, { name: 'Громила', ico: '🪓', slot: 2 }] },
+    { name: '2. Вулкан', minLvl: 4, hp: 900, dmgMin: 45, dmgMax: 70, silver: 280, exp: 120, br: 35, enemies: [{ name: 'Маг Вулкан', ico: '🔥', slot: 5 }, { name: 'Тень', ico: '👤', slot: 0 }, { name: 'Тень 2', ico: '👤', slot: 4 }] },
+    { name: '3. Гажил', minLvl: 8, hp: 3200, dmgMin: 130, dmgMax: 200, silver: 650, exp: 320, br: 80, enemies: [{ name: 'Гажил', ico: '⛓️', slot: 5 }, { name: 'Джувия', ico: '💧', slot: 1 }, { name: 'Фантом', ico: '👻', slot: 3 }] },
+    { name: '4. Джерар', minLvl: 15, hp: 12000, dmgMin: 420, dmgMax: 650, silver: 1500, exp: 850, br: 180, enemies: [{ name: 'Джерар', ico: '🌠', slot: 5 }, { name: 'Видальдус', ico: '🎸', slot: 0 }, { name: 'Сё', ico: '🃏', slot: 4 }] },
+    { name: '5. Хэйдс', minLvl: 25, hp: 55000, dmgMin: 1600, dmgMax: 2400, silver: 3500, exp: 2200, br: 400, enemies: [{ name: 'Хэйдс', ico: '🧙‍♂️', slot: 5 }, { name: 'Страж 1', ico: '🛡️', slot: 0 }, { name: 'Страж 2', ico: '⚔️', slot: 4 }, { name: 'Капитан', ico: '🗡️', slot: 3 }] },
+    { name: '6. Акнология', minLvl: 50, hp: 350000, dmgMin: 8500, dmgMax: 13000, silver: 10000, exp: 8000, br: 1200, enemies: [{ name: 'Акнология', ico: '🐉', slot: 5 }, { name: 'Дракон тьмы', ico: '🦇', slot: 1 }, { name: 'Дракон хаоса', ico: '🔥', slot: 2 }] },
+    { name: '7. Анкселам', minLvl: 90, hp: 2500000, dmgMin: 45000, dmgMax: 70000, silver: 35000, exp: 35000, br: 4500, enemies: [{ name: 'Анкселам', ico: '👁️', slot: 5 }, { name: 'Архангел', ico: '⚡', slot: 0 }, { name: 'Судья', ico: '⚖️', slot: 4 }, { name: 'Страж пустоты', ico: '🌑', slot: 3 }] }
+  ];
+
+  function calcNextExp(lvl) {
+    if (lvl >= MAX_LEVEL) return 0;
+    return Math.floor(100 * Math.pow(1.055, lvl - 1) + (lvl - 1) * 35);
+  }
+
   const defaultState = {
-    lvl: 1, exp: 0, nextExp: 2000, gold: 249, silver: 14774, br: 700238, stamina: 65,
-    afkSeconds: 0, afkExp: 0, questWins: 0, dailyDone: false,
-    gear: { weapon: 10, armor: 10, gem: 8 },
-    squad: ['Дьяволица Мира', 'Леон', 'Молодой Нацу', 'Кана', 'zeref', 'Шерри'],
+    nickname: 'Zeref',
+    lvl: 1,
+    exp: 0,
+    nextExp: calcNextExp(1),
+    gold: 50,
+    silver: 500,
+    br: 100,
+    stamina: 100,
+    afkSeconds: 0,
+    afkExp: 0,
+    questWins: 0,
+    dailyDone: false,
+    gear: { weapon: 1, armor: 1, gem: 1 },
+    guild: { lvl: 1, xp: 0, nextXp: 200 },
+    pentagramLvl: 1,
+    tavernBuffTurns: 0,
+    bossStage: 0,
+    squad: ['zeref', '', '', '', '', ''],
     items: [
-      { id: 1, name: "Шерри S. Марионетка", qty: 1, cls: "Маг стихий", lvl: 1, hp: 74, spirit: 145, magic: 533, agi: 167, skill: "Массовый удар + шанс заморозить босса на 1 ход.", usable: "Открыть Строй" },
-      { id: 2, name: "Камень магии", qty: 59, cls: "Материал", lvl: 1, hp: 0, spirit: 0, magic: 120, agi: 0, skill: "Даёт +500 БР при использовании.", usable: "Усилить (+500 БР)" },
-      { id: 3, name: "Свиток опыта", qty: 22, cls: "Расходник", lvl: 1, hp: 0, spirit: 0, magic: 0, agi: 0, skill: "Даёт +1000 опыта герою.", usable: "Использовать (+1000 опыта)" },
-      { id: 4, name: "Ключ Эльзы", qty: 3, cls: "Ключ ранга S", lvl: 50, hp: 420, spirit: 210, magic: 890, agi: 310, skill: "Призывает рыцаря-фею.", usable: "Получить +1500 БР" }
+      { id: 5, name: "Карта смены имени", qty: 2, cls: "Особый предмет", skill: "Позволяет сменить игровой никнейм.", usable: "Сменить никнейм" },
+      { id: 2, name: "Камень магии", qty: 2, cls: "Материал", skill: "Даёт +60 БР при использовании.", usable: "Усилить (+60 БР)" },
+      { id: 3, name: "Свиток опыта", qty: 2, cls: "Расходник", skill: "Даёт +150 опыта герою.", usable: "Использовать (+150 опыта)" },
+      { id: 1, name: "Шерри Марионетка", qty: 1, cls: "Карта героя", skill: "Открывает окно «Строй 6».", usable: "Открыть Строй" }
     ]
   };
 
   let state = JSON.parse(JSON.stringify(defaultState));
   try {
-    const s3 = localStorage.getItem(SAVE_V3);
-    const s2 = localStorage.getItem(SAVE_V2);
-    if (s3) {
-      state = Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(s3));
-    } else if (s2) {
-      const old = JSON.parse(s2);
-      state = Object.assign(JSON.parse(JSON.stringify(defaultState)), old);
-      state.squad = [...defaultState.squad];
+    const saved = localStorage.getItem(SAVE_V4);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+      state.gear = Object.assign({}, defaultState.gear, parsed.gear || {});
+      state.guild = Object.assign({}, defaultState.guild, parsed.guild || {});
+      if (!Array.isArray(state.squad) || state.squad.length !== 6) state.squad = [...defaultState.squad];
+      state.nextExp = calcNextExp(state.lvl);
     }
-    state.squad = state.squad.map(n => n === 'варвар' ? 'zeref' : n);
   } catch (e) {}
 
   function saveGame() {
-    try { localStorage.setItem(SAVE_V3, JSON.stringify(state)); } catch (e) {}
+    try { localStorage.setItem(SAVE_V4, JSON.stringify(state)); } catch (e) {}
   }
 
   function resetSave() {
-    if (confirm('Сбросить весь прогресс и начать заново?')) {
-      localStorage.removeItem(SAVE_V3);
-      localStorage.removeItem(SAVE_V2);
+    if (confirm('Сбросить прогресс на 1 уровень и 100 БР?')) {
+      localStorage.removeItem(SAVE_V4);
+      localStorage.removeItem('magnolia_rpg_v3');
+      localStorage.removeItem('magnolia_rpg_v2');
       location.reload();
     }
   }
 
+  function getTitleByLevel(lvl) {
+    if (lvl >= 150) return 'Бессмертный Владыка';
+    if (lvl >= 90) return 'Богоубийца';
+    if (lvl >= 50) return 'Маг S-класса';
+    if (lvl >= 20) return 'Мастер Пентаграммы';
+    if (lvl >= 10) return 'Рыцарь Хвоста Феи';
+    return 'Маг Фиора';
+  }
+
   function gainExp(amount) {
+    if (state.lvl >= MAX_LEVEL) return;
     state.exp += amount;
-    while (state.exp >= state.nextExp) {
+    let leveledUp = false;
+    while (state.lvl < MAX_LEVEL && state.exp >= state.nextExp) {
       state.exp -= state.nextExp;
       state.lvl++;
-      state.nextExp = Math.floor(state.nextExp * 1.2);
-      state.br += 2500;
+      state.nextExp = calcNextExp(state.lvl);
+      const brBonus = 15 + state.lvl * 5;
+      state.br += brBonus;
       state.stamina = 100;
-      addChat('Система', `🎉 Уровень повышен до ${state.lvl}! БР +2500!`);
+      leveledUp = true;
+
+      const milestone = levelMilestones.find(m => m.lvl === state.lvl);
+      if (milestone) {
+        addChat('Открытие!', `🔓 Ур. ${state.lvl}: ${milestone.title} (${milestone.desc})! БР +${brBonus}`);
+      } else {
+        addChat('Система', `🎉 Уровень ${state.lvl}! БР +${brBonus}, энергия восстановлена!`);
+      }
     }
-    updateHUD(); saveGame();
+    if (state.lvl >= MAX_LEVEL) {
+      state.exp = 0;
+      state.nextExp = 0;
+      if (leveledUp) addChat('Легенда', '🏆 Достигнут максимальный 150 уровень!');
+    }
+    updateHUD();
+    saveGame();
   }
 
   function updateHUD() {
     document.getElementById('ui-lvl').textContent = state.lvl;
+    document.getElementById('ui-lvl-text').textContent = state.lvl >= MAX_LEVEL ? 'MAX' : `${state.lvl}/150`;
+    document.getElementById('ui-nick').textContent = state.nickname;
+    document.getElementById('ui-avatar').childNodes[0].nodeValue = state.nickname.slice(0, 2).toUpperCase();
+    document.getElementById('player-name-label').textContent = state.nickname;
+    document.getElementById('player-title').textContent = getTitleByLevel(state.lvl);
+    document.getElementById('modal-char-title').textContent = `Персонаж (${state.nickname})`;
+
     document.getElementById('ui-gold').textContent = state.gold;
     document.getElementById('ui-silver').textContent = state.silver;
     document.getElementById('ui-br').textContent = state.br;
     document.getElementById('ui-stam-fill').style.width = state.stamina + '%';
     document.getElementById('ui-stam-text').textContent = `${state.stamina} / 100`;
-    document.getElementById('quest-text').textContent = state.questWins >= 3 ? 'Задание выполнено! (+50 🪙)' : `Побед над Хэйдсом: ${state.questWins} / 3`;
+
+    const expPct = state.lvl >= MAX_LEVEL ? 100 : Math.min(100, (state.exp / state.nextExp) * 100);
+    document.getElementById('ui-exp-fill').style.width = expPct + '%';
+    document.getElementById('ui-exp-text').textContent = state.lvl >= MAX_LEVEL ? 'MAX LVL' : `${state.exp} / ${state.nextExp} EXP`;
+
+    const nextM = levelMilestones.find(m => m.lvl > state.lvl);
+    document.getElementById('next-unlock-text').textContent = nextM ? `Ур. ${nextM.lvl}: ${nextM.title}` : 'Все функции открыты!';
+    document.getElementById('quest-text').textContent = `Побед в бою: ${state.questWins}`;
+
+    const buffEl = document.getElementById('tavern-buff-hud');
+    if (state.tavernBuffTurns > 0) {
+      buffEl.style.display = 'block';
+      buffEl.textContent = `🔥 Эль таверны: ${state.tavernBuffTurns} боя`;
+    } else {
+      buffEl.style.display = 'none';
+    }
+
+    // Отображение замков на кнопках навигации
+    toggleLockBtn('btn-nav-tavern', 'lock-tavern', state.lvl >= 2);
+    toggleLockBtn('btn-nav-shop', 'lock-shop', state.lvl >= 4);
+    toggleLockBtn('btn-nav-guild', 'lock-guild', state.lvl >= 6);
+  }
+
+  function toggleLockBtn(btnId, lockId, unlocked) {
+    const btn = document.getElementById(btnId);
+    const lock = document.getElementById(lockId);
+    if (unlocked) {
+      btn.classList.remove('locked');
+      lock.style.display = 'none';
+    } else {
+      btn.classList.add('locked');
+      lock.style.display = 'inline';
+    }
   }
 
   // ===== 2. ХОДЬБА ПО ГОРОДУ И КАМЕРА =====
@@ -606,7 +829,11 @@
   // ===== 3. AFK И ЧАТ =====
   setInterval(() => {
     state.afkSeconds++;
-    if (state.afkSeconds % 5 === 0) { state.afkExp += 200; gainExp(200); }
+    if (state.afkSeconds % 5 === 0 && state.lvl < MAX_LEVEL) {
+      const gain = Math.floor(8 + state.lvl * 4);
+      state.afkExp += gain;
+      gainExp(gain);
+    }
     const m = String(Math.floor(state.afkSeconds / 60)).padStart(2, '0');
     const s = String(state.afkSeconds % 60).padStart(2, '0');
     document.getElementById('afk-time').textContent = `${m}:${s}`;
@@ -620,42 +847,45 @@
   }
   function sendChat() {
     const inp = document.getElementById('chat-input');
-    if (inp.value.trim()) { addChat('варвар', inp.value.trim()); inp.value = ''; }
+    if (inp.value.trim()) { addChat(state.nickname, inp.value.trim()); inp.value = ''; }
   }
 
-  // ===== 4. ПЕРСОНАЖ =====
+  // ===== 4. ПЕРСОНАЖ (ШМОТ ЗА СЕРЕБРО) =====
   function renderChar() {
     document.getElementById('char-summary').textContent =
-      `Уровень: ${state.lvl} | Опыт: ${state.exp}/${state.nextExp} | БР: ${state.br}`;
+      `Ник: ${state.nickname} | Уровень: ${state.lvl}/150 | Опыт: ${state.exp}/${state.nextExp} | БР: ${state.br}`;
     const grid = document.getElementById('gear-grid');
     const list = [
-      { key: 'weapon', name: '⚔️ Меч Огня', bonus: '+3000 БР' },
-      { key: 'armor', name: '🛡️ Плащ Гильдии', bonus: '+2500 БР' },
-      { key: 'gem', name: '💎 Самоцвет Магии', bonus: '+4000 БР' }
+      { key: 'weapon', name: '⚔️ Меч Огня', bonus: 25 },
+      { key: 'armor', name: '🛡️ Плащ Гильдии', bonus: 20 },
+      { key: 'gem', name: '💎 Самоцвет Магии', bonus: 35 }
     ];
     grid.innerHTML = '';
     list.forEach(g => {
-      const lvl = state.gear[g.key], cost = lvl * 350;
-      grid.innerHTML += `<div class="gear-card"><b>${g.name} (Ур.${lvl})</b><span style="color:#aaa;font-size:10px;">${g.bonus}</span><button class="btn-gold" onclick="upgradeGear('${g.key}',${cost})">Улучшить (${cost} ⚪)</button></div>`;
+      const lvl = state.gear[g.key];
+      const cost = Math.floor(80 * Math.pow(1.18, lvl - 1));
+      const gain = g.bonus + Math.floor(lvl * 3);
+      grid.innerHTML += `<div class="gear-card"><b>${g.name} (Ур.${lvl})</b><span style="color:#aaa;font-size:10px;">+${gain} БР</span><button class="btn-silver" onclick="upgradeGear('${g.key}',${cost},${gain})">Улучшить (${cost} ⚪)</button></div>`;
     });
   }
-  function upgradeGear(key, cost) {
+
+  function upgradeGear(key, cost, gain) {
     if (state.silver < cost) return alert('Недостаточно серебра!');
-    state.silver -= cost; state.gear[key]++;
-    state.br += key === 'gem' ? 4000 : (key === 'weapon' ? 3000 : 2500);
+    state.silver -= cost;
+    state.gear[key]++;
+    state.br += gain;
     updateHUD(); renderChar(); saveGame();
   }
 
-  // ===== 5. ПЕНТАГРАММА (КООРДИНАТЫ 5 + 1 ЦЕНТР) =====
+  // ===== 5. ПЕНТАГРАММА (СЛОТЫ ПО УРОВНЮ + УЛУЧШЕНИЕ ЗА СЕРЕБРО) =====
   const pentSlotsLeft = [
-    { x: 34.8, y: 27.0, z: 1, tag: 'Тыл верх' },
-    { x: 76.3, y: 34.0, z: 2, tag: 'Фронт верх' },
-    { x: 81.5, y: 71.0, z: 5, tag: 'Фронт' },
-    { x: 43.1, y: 87.4, z: 6, tag: 'Низ' },
-    { x: 14.3, y: 59.0, z: 3, tag: 'Тыл' },
-    { x: 50.0, y: 56.0, z: 4, tag: 'ЦЕНТР ★' }
+    { x: 34.8, y: 27.0, z: 1 },
+    { x: 76.3, y: 34.0, z: 2 },
+    { x: 81.5, y: 71.0, z: 5 },
+    { x: 43.1, y: 87.4, z: 6 },
+    { x: 14.3, y: 59.0, z: 3 },
+    { x: 50.0, y: 56.0, z: 4 }
   ];
-
   const pentSlotsRight = pentSlotsLeft.map(s => ({ x: 100 - s.x, y: s.y, z: s.z }));
 
   function buildPentagramSVG(slots, colorOuter, colorCenter) {
@@ -678,15 +908,30 @@
   let pickedHeroForSquad = heroCatalog[0].name;
 
   function renderSquad() {
+    document.getElementById('pent-lvl').textContent = state.pentagramLvl;
+    document.getElementById('pent-bonus').textContent = `+${(state.pentagramLvl - 1) * 8}%`;
+    const pentCost = Math.floor(150 * Math.pow(1.25, state.pentagramLvl - 1));
+    const pentBtn = document.getElementById('btn-up-pent');
+    if (state.lvl < 5) {
+      pentBtn.textContent = '🔒 Улучшение с 5 ур.';
+      pentBtn.disabled = true;
+    } else {
+      pentBtn.textContent = `✡️ Улучшить (${pentCost} ⚪)`;
+      pentBtn.disabled = false;
+    }
+
     const ed = document.getElementById('pentagram-editor');
     let html = buildPentagramSVG(pentSlotsLeft, '#7fd4ff', '#ffd700');
     pentSlotsLeft.forEach((slot, idx) => {
+      const reqLvl = slotUnlockLvls[idx];
+      const unlocked = state.lvl >= reqLvl;
       const heroName = state.squad[idx] || 'Пусто';
+      const displayName = heroName === 'zeref' ? state.nickname : heroName;
       const isCenter = idx === 5;
       html += `
-        <div class="pent-slot ${isCenter ? 'center-slot' : ''}" style="left:${slot.x}%; top:${slot.y}%; z-index:${slot.z};" onclick="placeHeroInSlot(${idx})">
-          <b>${heroName}</b>
-          <span>${isCenter ? '★ ЦЕНТР (+20%)' : 'Слот ' + (idx + 1)}</span>
+        <div class="pent-slot ${isCenter ? 'center-slot' : ''} ${!unlocked ? 'locked-slot' : ''}" style="left:${slot.x}%; top:${slot.y}%; z-index:${slot.z};" onclick="placeHeroInSlot(${idx})">
+          <b>${unlocked ? displayName : '🔒 Закрыто'}</b>
+          <span>${unlocked ? (isCenter ? '★ ЦЕНТР (+25%)' : 'Слот ' + (idx + 1)) : 'Ур. ' + reqLvl}</span>
         </div>`;
     });
     ed.innerHTML = html;
@@ -694,9 +939,10 @@
     const pool = document.getElementById('hero-pool');
     pool.innerHTML = heroCatalog.map(h => {
       const usedIdx = state.squad.indexOf(h.name);
+      const label = h.name === 'zeref' ? state.nickname : h.name;
       return `
         <div class="hero-pick ${pickedHeroForSquad === h.name ? 'active-pick' : ''}" onclick="selectPoolHero('${h.name}')">
-          <div><b>${h.ico} ${h.name}</b><br><span style="color:#aaa;">${h.role}</span></div>
+          <div><b>${h.ico} ${label}</b><br><span style="color:#aaa;">${h.role}</span></div>
           <span style="color:${usedIdx >= 0 ? '#5aff89' : '#ffd700'};">${usedIdx === 5 ? 'В центре' : (usedIdx >= 0 ? 'Слот ' + (usedIdx + 1) : 'Выбрать')}</span>
         </div>`;
     }).join('');
@@ -708,79 +954,255 @@
   }
 
   function placeHeroInSlot(slotIdx) {
+    const reqLvl = slotUnlockLvls[slotIdx];
+    if (state.lvl < reqLvl) return alert(`Этот слот откроется на ${reqLvl} уровне!`);
     const oldIdx = state.squad.indexOf(pickedHeroForSquad);
     const displaced = state.squad[slotIdx];
     state.squad[slotIdx] = pickedHeroForSquad;
-    if (oldIdx >= 0 && oldIdx !== slotIdx) {
-      state.squad[oldIdx] = displaced;
-    }
+    if (oldIdx >= 0 && oldIdx !== slotIdx) state.squad[oldIdx] = displaced;
     saveGame(); renderSquad();
   }
 
-  // ===== 6. РЮКЗАК =====
+  function upgradePentagram() {
+    if (state.lvl < 5) return alert('Улучшение пентаграммы открывается на 5 уровне!');
+    const cost = Math.floor(150 * Math.pow(1.25, state.pentagramLvl - 1));
+    if (state.silver < cost) return alert('Недостаточно серебра!');
+    state.silver -= cost;
+    state.pentagramLvl++;
+    state.br += 45;
+    addChat('Строй', `✡️ Пентаграмма усилена до Ур.${state.pentagramLvl} (+45 БР, +8% к урону строя)!`);
+    updateHUD(); renderSquad(); saveGame();
+  }
+
+  // ===== 6. РЮКЗАК И КАРТА СМЕНЫ НИКА =====
   let selectedItemId = null;
+
+  function addItemToBag(template) {
+    const existing = state.items.find(x => x.id === template.id);
+    if (existing) existing.qty += (template.qty || 1);
+    else state.items.push(Object.assign({}, template));
+  }
+
   function renderInventory() {
     const grid = document.getElementById('inv-grid');
     grid.innerHTML = '';
+    const owned = state.items.filter(x => x.qty > 0);
     for (let i = 0; i < 16; i++) {
-      const item = state.items[i];
+      const item = owned[i];
       const slot = document.createElement('div');
       slot.className = 'inv-slot' + (item && item.id === selectedItemId ? ' selected' : '');
-      if (item && item.qty > 0) {
+      if (item) {
         slot.innerHTML = `<b>${item.name.split(' ')[0]}</b><span class="qty">${item.qty}</span>`;
         slot.onclick = () => selectItem(item);
       }
       grid.appendChild(slot);
     }
   }
+
   function selectItem(item) {
     selectedItemId = item.id; renderInventory();
     document.getElementById('item-details').innerHTML = `
       <div><h4>${item.name}</h4><div>Класс: ${item.cls} | Кол-во: ${item.qty}</div>
-      <div style="margin:6px 0; color:#8ef542;">ОЗ: ${item.hp} | Дух: ${item.spirit}<br>Сила магии: ${item.magic} | Ловкость: ${item.agi}</div>
-      <div style="color:#ccc;"><b>Навык:</b> ${item.skill}</div></div>
+      <div style="color:#ccc; margin-top:6px;"><b>Эффект:</b> ${item.skill}</div></div>
       <button class="btn-gold" style="margin-top:8px;" onclick="useItem(${item.id})">${item.usable}</button>`;
   }
+
   function useItem(id) {
     const item = state.items.find(x => x.id === id);
     if (!item || item.qty <= 0) return;
     if (id === 1) { closeModal('modal-backpack'); openModal('modal-squad'); return; }
+    if (id === 5) {
+      document.getElementById('rename-input').value = state.nickname;
+      openModal('modal-rename');
+      return;
+    }
     item.qty--;
-    if (id === 2) { state.br += 500; addChat('Рюкзак', 'Камень магии: +500 БР!'); }
-    if (id === 3) { gainExp(1000); addChat('Рюкзак', 'Свиток опыта: +1000 опыта!'); }
-    if (id === 4) { state.br += 1500; addChat('Рюкзак', 'Ключ Эльзы: +1500 БР!'); }
+    if (id === 2) { state.br += 60; addChat('Рюкзак', '💎 Камень магии: +60 БР!'); }
+    if (id === 3) { gainExp(150); addChat('Рюкзак', '📜 Свиток опыта: +150 опыта!'); }
     updateHUD(); renderInventory();
     if (item.qty <= 0) document.getElementById('item-details').innerHTML = '<h4>Предмет закончился</h4>';
     else selectItem(item);
     saveGame();
   }
 
-  // ===== 7. БОЙ (6 ПЕРСОНАЖЕЙ НА ПЕНТАГРАММЕ) =====
+  function confirmRename() {
+    const card = state.items.find(x => x.id === 5);
+    if (!card || card.qty <= 0) return alert('Нет карты смены имени!');
+    const newNick = document.getElementById('rename-input').value.trim();
+    if (newNick.length < 2 || newNick.length > 14) return alert('Ник должен быть от 2 до 14 символов!');
+    card.qty--;
+    const oldNick = state.nickname;
+    state.nickname = newNick;
+    closeModal('modal-rename');
+    addChat('Система', `🪪 Игрок ${oldNick} сменил никнейм на ${newNick}!`);
+    updateHUD(); renderInventory();
+    if (card.qty <= 0) document.getElementById('item-details').innerHTML = '<h4>Карта использована</h4>';
+    else selectItem(card);
+    saveGame();
+  }
+
+  // ===== 7. ТАВЕРНА (СЕРЕБРО), ГИЛЬДИЯ (СЕРЕБРО), МАГАЗИН (ЗОЛОТО), ИВЕНТЫ (ЗОЛОТО) =====
+  function tavernAction(type) {
+    if (type === 'eat') {
+      if (state.silver < 80) return alert('Нужно 80 серебра!');
+      state.silver -= 80;
+      state.stamina = Math.min(100, state.stamina + 40);
+      gainExp(35);
+      addChat('Таверна', '🍖 Сытный ужин: +40 энергии и +35 опыта!');
+    } else if (type === 'buff') {
+      if (state.silver < 150) return alert('Нужно 150 серебра!');
+      state.silver -= 150;
+      state.tavernBuffTurns += 3;
+      addChat('Таверна', '🔥 Огненный эль: +25% к урону на 3 боя!');
+    } else if (type === 'exp') {
+      if (state.silver < 120) return alert('Нужно 120 серебра!');
+      state.silver -= 120;
+      gainExp(80);
+      addChat('Таверна', '📖 Истории магов: +80 опыта!');
+    }
+    updateHUD(); saveGame();
+  }
+
+  function renderGuild() {
+    document.getElementById('guild-info').textContent =
+      `Уровень гильдии: ${state.guild.lvl} | Прогресс: ${state.guild.xp} / ${state.guild.nextXp}`;
+  }
+
+  function donateGuild(costSilver, guildXp, brGain) {
+    if (state.silver < costSilver) return alert('Недостаточно серебра!');
+    state.silver -= costSilver;
+    state.br += brGain;
+    state.guild.xp += guildXp;
+    while (state.guild.xp >= state.guild.nextXp) {
+      state.guild.xp -= state.guild.nextXp;
+      state.guild.lvl++;
+      state.guild.nextXp = Math.floor(state.guild.nextXp * 1.4);
+      state.br += 50;
+      addChat('Гильдия', `🏰 Уровень гильдии вырос до ${state.guild.lvl}! Бонус +50 БР!`);
+    }
+    addChat('Гильдия', `Вклад ${costSilver} ⚪ принят: +${brGain} БР!`);
+    updateHUD(); renderGuild(); saveGame();
+  }
+
+  function buyShop(what, costGold) {
+    if (state.gold < costGold) return alert('Недостаточно золота!');
+    state.gold -= costGold;
+    if (what === 'stamina') {
+      state.stamina = 100;
+      addChat('Магазин', '⚡ Энергия восстановлена до 100!');
+    } else if (what === 'rename') {
+      addItemToBag({ id: 5, name: "Карта смены имени", qty: 1, cls: "Особый предмет", skill: "Позволяет сменить игровой никнейм.", usable: "Сменить никнейм" });
+      addChat('Магазин', '🪪 Вы купили Карту смены имени (в Рюкзаке)!');
+    } else if (what === 'scroll') {
+      addItemToBag({ id: 3, name: "Свиток опыта", qty: 1, cls: "Расходник", skill: "Даёт +150 опыта герою.", usable: "Использовать (+150 опыта)" });
+      addChat('Магазин', '📜 Вы купили Свиток опыта (в Рюкзаке)!');
+    } else if (what === 'stone') {
+      addItemToBag({ id: 2, name: "Камень магии", qty: 1, cls: "Материал", skill: "Даёт +60 БР при использовании.", usable: "Усилить (+60 БР)" });
+      addChat('Магазин', '💎 Вы купили Камень магии (в Рюкзаке)!');
+    }
+    updateHUD(); saveGame();
+  }
+
+  function claimDaily() {
+    if (state.dailyDone) return alert('Вы уже забрали сегодняшнюю награду!');
+    state.dailyDone = true;
+    state.gold += 25;
+    state.silver += 200;
+    addChat('Ивент', '🎁 Дневной вход: +25 🪙 и +200 ⚪!');
+    updateHUD(); saveGame();
+  }
+
+  function playDragonEvent() {
+    if (state.lvl < 8) return alert('🔒 Ивент «Клад Дракона» откроется на 8 уровне!');
+    if (state.gold < 20) return alert('Нужно 20 золота!');
+    state.gold -= 20;
+    const roll = Math.random();
+    if (roll < 0.35) {
+      state.silver += 600;
+      addChat('Клад Дракона', '💎 В сундуке оказалось 600 ⚪ серебра!');
+    } else if (roll < 0.65) {
+      state.br += 90;
+      addChat('Клад Дракона', '🔥 Древняя аура дракона: +90 БР!');
+    } else if (roll < 0.88) {
+      addItemToBag({ id: 3, name: "Свиток опыта", qty: 2, cls: "Расходник", skill: "Даёт +150 опыта герою.", usable: "Использовать (+150 опыта)" });
+      addChat('Клад Дракона', '📜 Вы нашли 2 Свитка опыта!');
+    } else {
+      addItemToBag({ id: 5, name: "Карта смены имени", qty: 1, cls: "Особый предмет", skill: "Позволяет сменить игровой никнейм.", usable: "Сменить никнейм" });
+      addChat('Клад Дракона', '🪪 Редкая находка: Карта смены имени!');
+    }
+    updateHUD(); saveGame();
+  }
+
+  function playBlessingEvent() {
+    if (state.lvl < 8) return alert('🔒 Благословение Феи откроется на 8 уровне!');
+    if (state.gold < 30) return alert('Нужно 30 золота!');
+    state.gold -= 30;
+    state.br += 120;
+    gainExp(300);
+    addChat('Ивент', '✨ Благословение Феи: +120 БР и +300 опыта!');
+    updateHUD(); saveGame();
+  }
+
+  function renderUnlocks() {
+    const box = document.getElementById('unlocks-list');
+    box.innerHTML = levelMilestones.map(m => {
+      const done = state.lvl >= m.lvl;
+      return `<div class="unlock-row ${done ? 'done' : ''}">
+        <div><b>${done ? '✅' : '🔒'} Ур. ${m.lvl} — ${m.title}</b><br><span style="color:#ccc;">${m.desc}</span></div>
+        <span style="color:${done ? '#5aff89' : '#ffd700'}; font-weight:bold;">${done ? 'Открыто' : 'Скоро'}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // ===== 8. БОЙ (С ВЫБОРОМ ЭТАПА И БАЛАНСОМ ОТ 100 БР) =====
   let battle = { pHp: 0, pMax: 0, eHp: 0, eMax: 0, rage: 40, frozen: 0, active: false, busy: false };
 
+  function selectStage(idx) {
+    const st = battleStages[idx];
+    if (state.lvl < st.minLvl) return alert(`Этап «${st.name}» откроется на ${st.minLvl} уровне!`);
+    state.bossStage = idx;
+    saveGame();
+    setupBattleArena();
+  }
+
   function openBattle() {
-    if (state.stamina < 5) return alert('Не хватает энергии! Зайдите в Магазин.');
-    state.stamina -= 5; updateHUD(); saveGame();
+    if (state.stamina < 5) return alert('Не хватает энергии! Отдохните в Таверне (серебро) или купите зелье в Магазине (золото).');
+    state.stamina -= 5;
+    updateHUD(); saveGame();
+    setupBattleArena();
+    openModal('modal-battle');
+  }
+
+  function setupBattleArena() {
+    const stage = battleStages[state.bossStage] || battleStages[0];
+    document.getElementById('battle-title').textContent = `Бой: ${stage.name}`;
+
+    // Панель выбора этапов
+    document.getElementById('stage-bar').innerHTML = battleStages.map((s, idx) => {
+      const locked = state.lvl < s.minLvl;
+      return `<div class="stage-chip ${idx === state.bossStage ? 'active' : ''} ${locked ? 'locked' : ''}" onclick="selectStage(${idx})">${locked ? '🔒 ' : ''}${s.name}</div>`;
+    }).join('');
 
     battle.pMax = state.br; battle.pHp = battle.pMax;
-    battle.eMax = 1800000; battle.eHp = battle.eMax;
+    battle.eMax = stage.hp; battle.eHp = battle.eMax;
     battle.rage = 40; battle.frozen = 0; battle.active = true; battle.busy = false;
 
     const leftZone = document.getElementById('left-zone');
     let leftHtml = buildPentagramSVG(pentSlotsLeft, '#7fd4ff', '#ffd700');
     leftHtml += `<div class="battle-happy">😺</div>`;
     state.squad.forEach((heroName, idx) => {
-      if (!heroName) return;
+      if (!heroName || state.lvl < slotUnlockLvls[idx]) return;
       const h = heroCatalog.find(x => x.name === heroName) || heroCatalog[0];
       const p = pentSlotsLeft[idx];
       const isCenter = idx === 5;
+      const displayName = h.name === 'zeref' ? state.nickname : h.name;
       const bodyView = h.img
         ? `<img src="${h.img}" style="width:100%; height:100%; object-fit:contain;">`
         : h.ico;
       leftHtml += `
         <div class="bfighter ally ${isCenter ? 'center-hero' : ''}" id="ally-${idx}" style="left:${p.x}%; top:${p.y}%; z-index:${p.z};">
           <div class="bf-tag">
-            <span class="bf-name" style="color:${isCenter ? '#00ffff' : '#fff'}">${h.name}${isCenter ? ' ★' : ''}</span>
+            <span class="bf-name" style="color:${isCenter ? '#00ffff' : '#fff'}">${displayName}${isCenter ? ' ★' : ''}</span>
             <div class="bf-hp"><div class="bf-hp-in" id="ally-hp-${idx}"></div></div>
           </div>
           <div class="bf-body" style="${h.img ? 'background:transparent; border:none; box-shadow:none; width:54px; height:64px;' : 'background:' + h.color};">${bodyView}</div>
@@ -788,15 +1210,9 @@
     });
     leftZone.innerHTML = leftHtml;
 
-    const enemies = [
-      { name: 'Страж 1', ico: '🛡️', slot: 0 },
-      { name: 'Гадес (Босс)', ico: '🧙‍♂️', slot: 5 },
-      { name: 'Страж 2', ico: '⚔️', slot: 4 },
-      { name: 'Капитан стражи', ico: '🗡️', slot: 3 }
-    ];
     const rightZone = document.getElementById('right-zone');
     let rightHtml = buildPentagramSVG(pentSlotsRight, '#ff7777', '#ff33ff');
-    enemies.forEach((en, idx) => {
+    stage.enemies.forEach((en, idx) => {
       const p = pentSlotsRight[en.slot];
       rightHtml += `
         <div class="bfighter enemy" id="enemy-${idx}" style="left:${p.x}%; top:${p.y}%; z-index:${p.z};">
@@ -809,9 +1225,8 @@
     });
     rightZone.innerHTML = rightHtml;
 
-    document.getElementById('battle-log').textContent = 'Все 6 героев на пентаграмме готовы к бою!';
+    document.getElementById('battle-log').textContent = `Враг: ${stage.name}. В бой!`;
     updateBattleUI();
-    openModal('modal-battle');
   }
 
   function updateBattleUI() {
@@ -844,25 +1259,30 @@
 
   function doTurn(isUlt) {
     if (!battle.active || battle.busy) return;
+    const stage = battleStages[state.bossStage] || battleStages[0];
     battle.busy = true; updateBattleUI();
 
-    const activeCount = state.squad.filter(Boolean).length;
-    const centerBonus = state.squad[5] ? 1.2 : 1.0;
-    const base = Math.floor((state.br * 0.28 + activeCount * 35000) * centerBonus);
-    const dmg = isUlt ? Math.floor(base * 2.1) : Math.floor(base * (0.9 + Math.random() * 0.3));
+    const activeCount = state.squad.filter((name, i) => name && state.lvl >= slotUnlockLvls[i]).length || 1;
+    const centerBonus = (state.lvl >= 20 && state.squad[5]) ? 1.25 : 1.0;
+    const pentBonus = 1 + (state.pentagramLvl - 1) * 0.08;
+    const tavernBonus = state.tavernBuffTurns > 0 ? 1.25 : 1.0;
+
+    const base = Math.floor(state.br * (0.45 + activeCount * 0.08) * centerBonus * pentBonus * tavernBonus);
+    const dmg = isUlt ? Math.floor(base * 2.1) : Math.floor(base * (0.9 + Math.random() * 0.25));
     battle.eHp -= dmg;
 
-    const bossBody = document.querySelector('#enemy-1 .bf-body');
+    const bossBody = document.querySelector('#enemy-0 .bf-body');
+    const bossIco = stage.enemies[0].ico;
     if (isUlt) {
       battle.rage = 0; battle.frozen = 1;
-      if (bossBody) bossBody.innerHTML = '🧙‍♂️<div class="frozen-ice">❄️</div>';
+      if (bossBody) bossBody.innerHTML = `${bossIco}<div class="frozen-ice">❄️</div>`;
       spawnDmg(`❄️ -${dmg}!`, true);
     } else {
       battle.rage = Math.min(100, battle.rage + 35);
       spawnDmg(`-${dmg}`, true);
     }
 
-    const attacker = document.getElementById('ally-5') || document.getElementById('ally-0');
+    const attacker = document.querySelector('.bfighter.ally');
     if (attacker) { attacker.classList.add('attacking'); setTimeout(() => attacker.classList.remove('attacking'), 220); }
 
     updateBattleUI();
@@ -871,15 +1291,15 @@
     setTimeout(() => {
       if (battle.frozen > 0) {
         battle.frozen--;
-        if (bossBody) bossBody.innerHTML = '🧙‍♂️';
-        document.getElementById('battle-log').textContent = `Сов. навык нанёс ${dmg} и ЗАМОРОЗИЛ Гадеса!`;
+        if (bossBody) bossBody.innerHTML = bossIco;
+        document.getElementById('battle-log').textContent = `Сов. навык нанёс ${dmg} и ЗАМОРОЗИЛ врага!`;
       } else {
-        const eDmg = Math.floor(110000 + Math.random() * 65000);
+        const eDmg = Math.floor(stage.dmgMin + Math.random() * (stage.dmgMax - stage.dmgMin));
         battle.pHp -= eDmg;
-        const enemyEl = document.getElementById('enemy-1');
+        const enemyEl = document.getElementById('enemy-0');
         if (enemyEl) { enemyEl.classList.add('attacking'); setTimeout(() => enemyEl.classList.remove('attacking'), 220); }
         spawnDmg(`-${eDmg}`, false);
-        document.getElementById('battle-log').textContent = `Отряд нанёс ${dmg}! Гадес ответил на ${eDmg}.`;
+        document.getElementById('battle-log').textContent = `Отряд нанёс ${dmg}! Враг ответил на ${eDmg}.`;
       }
       battle.busy = false;
       if (battle.pHp <= 0) finishBattle(false);
@@ -893,37 +1313,35 @@
   }
 
   function finishBattle(won) {
-    battle.active = false; battle.busy = false; updateBattleUI();
+    const stage = battleStages[state.bossStage] || battleStages[0];
+    battle.active = false; battle.busy = false;
+    if (state.tavernBuffTurns > 0) state.tavernBuffTurns--;
+    updateBattleUI();
+
     if (won) {
-      state.silver += 950; state.br += 300; state.questWins++;
-      if (state.questWins === 3) { state.gold += 50; addChat('Квест', 'Задание выполнено! +50 золота!'); }
-      gainExp(750);
-      document.getElementById('battle-log').textContent = 'ПОБЕДА! +950 ⚪, +750 опыта, +300 БР!';
-      addChat('Система', 'Отряд из 6 героев победил Элитного Хэйдса!');
+      state.silver += stage.silver;
+      state.br += stage.br;
+      state.questWins++;
+      gainExp(stage.exp);
+      document.getElementById('battle-log').textContent = `ПОБЕДА! +${stage.silver} ⚪, +${stage.exp} опыта, +${stage.br} БР!`;
+      addChat('Бой', `Победа над «${stage.name}»: +${stage.silver} ⚪, +${stage.exp} опыта, +${stage.br} БР!`);
     } else {
-      document.getElementById('battle-log').textContent = 'Поражение... Усильте героев в «Персонаже»!';
+      document.getElementById('battle-log').textContent = 'Поражение... Прокачайте шмот или пентаграмму за серебро!';
     }
-    saveGame();
+    updateHUD(); saveGame();
   }
 
-  function buyStamina() {
-    if (state.gold >= 10) {
-      state.gold -= 10; state.stamina = 100; updateHUD(); saveGame();
-      addChat('Магазин', 'Энергия восстановлена до 100 за 10 золота!');
-    } else { alert('Нужно 10 золота!'); }
-  }
-
-  function claimDaily() {
-    if (state.dailyDone) return alert('Вы уже забрали сегодняшнюю награду!');
-    state.dailyDone = true; state.gold += 50; updateHUD(); saveGame();
-    addChat('Событие', 'Награда за вход: +50 золота!');
-    closeModal('modal-events');
-  }
-
+  // ===== 9. ОТКРЫТИЕ ОКОН С ПРОВЕРКОЙ УРОВНЯ =====
   function openModal(id) {
+    if (id === 'modal-tavern' && state.lvl < 2) return alert('🔒 Таверна откроется на 2 уровне!');
+    if (id === 'modal-shop' && state.lvl < 4) return alert('🔒 Магазин за золото откроется на 4 уровне!');
+    if (id === 'modal-guild' && state.lvl < 6) return alert('🔒 Гильдия откроется на 6 уровне!');
+
     if (id === 'modal-backpack') renderInventory();
     if (id === 'modal-char') renderChar();
     if (id === 'modal-squad') renderSquad();
+    if (id === 'modal-guild') renderGuild();
+    if (id === 'modal-unlocks') renderUnlocks();
     document.getElementById(id).classList.add('active');
   }
   function closeModal(id) { document.getElementById(id).classList.remove('active'); }
