@@ -11,6 +11,7 @@
 <div id="viewport">
   <div id="world-track">
     <div id="street">
+
       <div class="entity npc npc-romeo" style="left: 260px; top: 34%;" onclick="addChat('Ромео', 'В Таверне листай страницы ◀ ▶, нанимай за эмблемы и торгуйся в Аукционе за золото!')">
         <span class="char-label">Ромео</span>
         <div class="sprite"><div class="sp-head"><div class="sp-hair"></div></div><div class="sp-torso"></div><div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div></div>
@@ -19,6 +20,14 @@
 
       <div class="entity npc npc-lucy" style="left: 690px; top: 48%;" onclick="addChat('Люси', 'Все полученные карты героев падают в Рюкзак — нажми «Призвать», чтобы перенести их в Строй и Персонажи!')">
         <span class="char-label">Люси</span>
+        <div class="sprite"><div class="sp-head"><div class="sp-hair"></div></div><div class="sp-torso"></div><div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div></div>
+        <div class="shadow"></div>
+      </div>
+
+      <!-- НОВЫЙ NPC: МИРА (ТАВЕРНА) -->
+      <div class="entity npc npc-mira" style="left: 900px; top: 42%;" onclick="openModal('modal-tavern')">
+        <span class="quest-mark">!</span>
+        <span class="char-label">Мира (Таверна)</span>
         <div class="sprite"><div class="sp-head"><div class="sp-hair"></div></div><div class="sp-torso"></div><div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div></div>
         <div class="shadow"></div>
       </div>
@@ -45,6 +54,7 @@
         </div>
         <div class="shadow"></div>
       </div>
+
     </div>
   </div>
 </div>
@@ -77,7 +87,7 @@
   <div class="right-panel">
     <div class="panel-box">
       <h4>Цель уровня</h4>
-      <div id="next-unlock-text" style="color:#ffd700;">Ур. 2: Таверна</div>
+      <div id="next-unlock-text" style="color:#ffd700;">Ур. 2: Таверна (Мира)</div>
       <div id="quest-text" style="color:#ccc; margin-top:2px;">Побед в бою: 0</div>
     </div>
     <div class="panel-box">
@@ -101,7 +111,8 @@
       <div class="nav-btn" onclick="openModal('modal-char')"><span class="ico">🧙</span>Персонаж</div>
       <div class="nav-btn" onclick="openModal('modal-backpack')"><span class="ico">🎒</span>Рюкзак</div>
       <div class="nav-btn" onclick="openModal('modal-squad')"><span class="ico">✡️</span>Строй</div>
-      <div class="nav-btn" id="btn-nav-tavern" onclick="openModal('modal-tavern')"><span class="ico">🍺</span>Таверна<span class="nav-lock" id="lock-tavern">🔒2</span></div>
+      <div class="nav-btn" id="btn-nav-rank" onclick="openModal('modal-rank')"><span class="ico">🏅</span>Ранг<span class="nav-lock" id="lock-rank">🔒5</span></div>
+      <div class="nav-btn" id="btn-nav-magic" onclick="openModal('modal-magic')"><span class="ico">✨</span>Магия<span class="nav-lock" id="lock-magic">🔒8</span></div>
       <div class="nav-btn" id="btn-nav-guild" onclick="openModal('modal-guild')"><span class="ico">🏰</span>Гильдия<span class="nav-lock" id="lock-guild">🔒6</span></div>
       <div class="nav-btn" id="btn-nav-shop" onclick="openModal('modal-shop')"><span class="ico">🏪</span>Магазин<span class="nav-lock" id="lock-shop">🔒4</span></div>
       <div class="nav-btn" id="btn-nav-afk" onclick="toggleAfk()"><span class="ico">💤</span>АФК</div>
@@ -110,19 +121,16 @@
   </div>
 </div>
 
-<!-- ОКНА -->
+<!-- ОКНО: ПЕРСОНАЖ (2 вкладки: Персонаж + Снаряжение) -->
 <div class="modal" id="modal-char">
   <div class="win-box wide">
     <div class="win-header"><h3 id="modal-char-title">Персонаж (Zeref)</h3><button class="close-btn" onclick="closeModal('modal-char')">X</button></div>
     <div id="char-summary" style="margin-bottom:6px; color:#8ef542; font-size:11px;"></div>
     <div class="tab-bar char-main-tabs">
-<button class="tab-btn active" onclick="switchCharTab('character')" id="tab-char-character">🧙 Персонаж</button>
-<button class="tab-btn" onclick="switchCharTab('magic')" id="tab-char-magic">✨ Магия</button>
-<button class="tab-btn" onclick="switchCharTab('rank')" id="tab-char-rank">🏅 Ранг мага</button>
-<button class="tab-btn" onclick="switchCharTab('promotion')" id="tab-char-promotion">⬆️ Повышение</button>
-<button class="tab-btn" onclick="switchCharTab('potential')" id="tab-char-potential">💎 Потенциал</button>
-</div>
-<div class="scroll-body" id="char-tab-content"></div>
+      <button class="tab-btn active" onclick="switchCharTab('character')" id="tab-char-character">🧙 Персонаж</button>
+      <button class="tab-btn" onclick="switchCharTab('gear')" id="tab-char-gear">⚔️ Снаряжение</button>
+    </div>
+    <div class="scroll-body" id="char-tab-content"></div>
     <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
       <span style="font-size:10px; color:#aaa;">Усиление шмота и персонажей расходует ⚪ Серебро.</span>
       <button class="btn-gold" style="background:#522; border-color:#f66;" onclick="resetSave()">Сбросить до 1 ур. и 100 БР</button>
@@ -130,6 +138,7 @@
   </div>
 </div>
 
+<!-- ОКНО: СТРОЙ -->
 <div class="modal" id="modal-squad">
   <div class="win-box">
     <div class="win-header"><h3>Строй: Пентаграмма (Ур.<span id="pent-lvl">1</span>)</h3><button class="close-btn" onclick="closeModal('modal-squad')">X</button></div>
@@ -144,6 +153,28 @@
   </div>
 </div>
 
+<!-- ОКНО: РАНГ (3 вкладки: Ранг мага / Повышение / Потенциал) -->
+<div class="modal" id="modal-rank">
+  <div class="win-box wide">
+    <div class="win-header"><h3>🏅 Ранг Мага</h3><button class="close-btn" onclick="closeModal('modal-rank')">X</button></div>
+    <div class="tab-bar rank-main-tabs">
+      <button class="tab-btn active" onclick="switchRankTab('mage')" id="tab-rank-mage">🏅 Ранг мага</button>
+      <button class="tab-btn" onclick="switchRankTab('promotion')" id="tab-rank-promotion">⬆️ Повышение</button>
+      <button class="tab-btn" onclick="switchRankTab('potential')" id="tab-rank-potential">💎 Потенциал</button>
+    </div>
+    <div class="scroll-body" id="rank-tab-content"></div>
+  </div>
+</div>
+
+<!-- ОКНО: МАГИЯ -->
+<div class="modal" id="modal-magic">
+  <div class="win-box wide">
+    <div class="win-header"><h3>✨ Магия</h3><button class="close-btn" onclick="closeModal('modal-magic')">X</button></div>
+    <div class="scroll-body" id="magic-tab-content"></div>
+  </div>
+</div>
+
+<!-- ОКНО: РЮКЗАК -->
 <div class="modal" id="modal-backpack">
   <div class="win-box">
     <div class="win-header"><h3>Рюкзак (Инвентарь)</h3><button class="close-btn" onclick="closeModal('modal-backpack')">X</button></div>
@@ -154,6 +185,7 @@
   </div>
 </div>
 
+<!-- ОКНО: СМЕНА ИМЕНИ -->
 <div class="modal" id="modal-rename">
   <div class="win-box" style="max-width:340px;">
     <div class="win-header"><h3>🪪 Карта смены имени</h3><button class="close-btn" onclick="closeModal('modal-rename')">X</button></div>
@@ -163,6 +195,7 @@
   </div>
 </div>
 
+<!-- ОКНО: ТАВЕРНА (открывается через NPC Мира) -->
 <div class="modal" id="modal-tavern">
   <div class="win-box wide">
     <div class="win-header"><h3>🍺 Таверна Магнолии — Эмблемы и Аукцион (🪙 Золото)</h3><button class="close-btn" onclick="closeModal('modal-tavern')">X</button></div>
@@ -181,6 +214,7 @@
   </div>
 </div>
 
+<!-- ОКНО: ГИЛЬДИЯ -->
 <div class="modal" id="modal-guild">
   <div class="win-box" style="max-width:440px;">
     <div class="win-header"><h3>🏰 Гильдия «Хвост Феи» (⚪ Серебро)</h3><button class="close-btn" onclick="closeModal('modal-guild')">X</button></div>
@@ -192,12 +226,13 @@
   </div>
 </div>
 
+<!-- ОКНО: МАГАЗИН -->
 <div class="modal" id="modal-shop">
   <div class="win-box" style="max-width:520px;">
     <div class="win-header"><h3>🏪 Премиум-магазин (🪙 Золото)</h3><button class="close-btn" onclick="closeModal('modal-shop')">X</button></div>
     <div class="card-grid">
-    <div class="gear-card"><b>💠 Кристаллы стихий (x50)</b><span style="color:#ccc; font-size:10px;">Нужны для особой тренировки характеристик.</span><button class="btn-gold" onclick="buyCrystals()">Купить (10 🪙)</button></div>
-<div class="gear-card"><b>🍎 Плод потенциала</b><span style="color:#ccc; font-size:10px;">Нужен для «Переброса» на вкладке Потенциал.</span><button class="btn-gold" onclick="buyFruit()">Купить (25 🪙)</button></div>
+      <div class="gear-card"><b>💠 Кристаллы стихий (x50)</b><span style="color:#ccc; font-size:10px;">Нужны для особой тренировки характеристик.</span><button class="btn-gold" onclick="buyCrystals()">Купить (10 🪙)</button></div>
+      <div class="gear-card"><b>🍎 Плод потенциала</b><span style="color:#ccc; font-size:10px;">Нужен для «Переброса» на вкладке Потенциал.</span><button class="btn-gold" onclick="buyFruit()">Купить (25 🪙)</button></div>
       <div class="gear-card"><b>⚡ Заряд энергии (+100)</b><span style="color:#ccc; font-size:10px;">Сразу прибавляет +100 энергии (копится без лимита!).</span><button class="btn-gold" onclick="buyShop('stamina', 10)">Купить (10 🪙)</button></div>
       <div class="gear-card"><b>🔋 Карта энергии (+50)</b><span style="color:#ccc; font-size:10px;">Кладётся в Рюкзак. Можно копить и юзать даже сверх 100!</span><button class="btn-gold" onclick="buyShop('energy_card', 6)">Купить (6 🪙)</button></div>
       <div class="gear-card"><b>🪪 Карта смены имени</b><span style="color:#ccc; font-size:10px;">Добавляется в Рюкзак. Позволяет поменять никнейм.</span><button class="btn-gold" onclick="buyShop('rename', 25)">Купить (25 🪙)</button></div>
@@ -207,6 +242,7 @@
   </div>
 </div>
 
+<!-- ОКНО: ИВЕНТЫ -->
 <div class="modal" id="modal-events">
   <div class="win-box" style="max-width:540px;">
     <div class="win-header"><h3>✨ Ивенты Магнолии (🪙 Золото)</h3><button class="close-btn" onclick="closeModal('modal-events')">X</button></div>
@@ -219,6 +255,7 @@
   </div>
 </div>
 
+<!-- ОКНО: ПУТЬ 150 -->
 <div class="modal" id="modal-unlocks">
   <div class="win-box" style="max-width:480px;">
     <div class="win-header"><h3>📈 Путь развития (1 — 150 Ур.)</h3><button class="close-btn" onclick="closeModal('modal-unlocks')">X</button></div>
@@ -227,6 +264,7 @@
   </div>
 </div>
 
+<!-- ОКНО: БОЙ -->
 <div class="modal" id="modal-battle">
   <div class="battle-arena" id="battle-arena">
     <div class="win-header"><h3 id="battle-title">Бой</h3><button class="close-btn" onclick="closeModal('modal-battle')">X</button></div>
