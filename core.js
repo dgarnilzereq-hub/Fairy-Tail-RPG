@@ -331,6 +331,8 @@ setInterval(() => {
     const expGain = (afkCycleExpEligibleSec > 0 && state.lvl < MAX_LEVEL) ? Math.floor(getAfkCycleExp() * (afkCycleExpEligibleSec / AFK_CYCLE_SEC)) : 0;
     afkCycleExpEligibleSec = 0;
     state.stamina += AFK_CYCLE_ENERGY;
+if (typeof ensureCharState === 'function') ensureCharState();
+state.elementEnergy += 5;
     if (expGain > 0) { state.afkExp += expGain; gainExp(expGain); addChat('АФК', `💤 5 мин: +${expGain} опыта и +${AFK_CYCLE_ENERGY}⚡ (всего ⚡: ${state.stamina}).`); }
     else { updateHUD(); addChat('АФК', `💤 5 мин: +${AFK_CYCLE_ENERGY}⚡ (лимит 36ч на опыт исчерпан).`); }
   }
