@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Магнолия — Браузерная RPG</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body, html {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    font-family: Arial, sans-serif; background: #111; color: #fff; font-size: 12px;
+  }
+
+  /* ===== ИГРОВОЙ МИР (ГОРОД 2.5D) ===== */
+  #game-world {
+    position: relative; width: 100%; height: 100%;
+    background: linear-gradient(180deg, #5ea3d0 0%, #9cd0e8 42%, #7d8590 42%, #a5adb8 100%);
+    overflow: hidden;
+  }
+  /* Декоративные здания заднего плана */
+  .buildings {
+    position: absolute; top: 8%; left: 0; width: 200%; height: 35%;
+    background: repeating-linear-gradient(90deg, #3c4a5e 0 120px, #4e3b31 120px 260px, #2f4858 260px 400px);
+    border-bottom: 6px solid #2b2b2b; pointer-events: none;
+  }
+  /* Зона дороги */
+  #street {
+    position: absolute; top: 43%; left: 0; width: 100%; height: 57%;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 40px, transparent 40px 80px);
+  }
+
+  /* Персонаж игрока */
+  #player {
+    position: absolute; width: 48px; height: 76px; transform: translate(-50%, -100%);
+    pointer-events: none; transition: filter 0.2s; z-index: 5;
+  }
+  .char-body {
+    width: 100%; height: 100%; background: linear-gradient(#b53c2a, #4d2c1d);
+    border: 2px solid #ffd27d; border-radius: 10px 10px 4px 4px;
+    display: flex; align-items: center; justify-content: center; font-weight: bold;
+    box-shadow: 0 6px 10px rgba(0,0,0,0.5);
+  }
+  .char-label {
+    position: absolute; top: -28px; left: 50%; transform: translateX(-50%);
+    white-space: nowrap; text-align: center; text-shadow: 1px 1px 2px #000;
+  }
+  .char-label .title { color: #ffd700; font-size: 10px; display: block; }
+  .char-label .name { color: #d67bff; font-weight: bold; }
+
+  /* NPC в городе */
+  .npc {
+    position: absolute; width: 42px; height: 68px; transform: translate(-50%, -100%);
+    background: #2e6f95; border: 2px solid #7fe5ff; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 4;
+  }
+  .npc .char-label { top: -20px; color: #5aff89; font-weight: bold; }
+
+  /* Метка клика на земле */
+  .tap-marker {
+    position: absolute; width: 20px; height: 10px; border: 2px solid #00ffcc;
+    border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none;
+    animation: ping 0.5s ease-out forwards;
+  }
+  @keyframes ping { from { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.8); opacity: 0; } }
+
+  /* ===== HUD (ПАНЕЛЬ УПРАВЛЕНИЯ) ===== */
+  .hud-layer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+  .hud-layer > * { pointer-events: auto; }
+
+  /* Левый верх: статус персонажа */
+  .top-left {
+    position: absolute; top: 6px; left: 6px; display: flex; align-items: center; gap: 6px;
+    background: rgba(20, 15, 12, 0.85); border: 2px solid #b8860b; border-radius: 10px; padding: 5px 10px;
+  }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%; border: 2px solid #ffcc00;
+    background: #8b2e2e; display: flex; align-items: center; justify-content: center; font-weight: bold; position: relative;
+  }
+  .lvl-badge {
+    position: absolute; bottom: -4px; left: -4px; background: #222; border: 1px solid #ffd700;
+    border-radius: 50%; width: 20px; height: 20px; font-size: 10px; display: flex; align-items: center; justify-content: center;
+  }
+  .stats-top { display: flex; flex-direction: column; gap: 3px; }
+  .row-inline { display: flex; gap: 8px; align-items: center; font-size: 11px; }
+  .vip { color: #ffcc00; font-weight: bold; }
+  .br { color: #ff6633; font-weight: bold; font-size: 13px; }
+  .stamina-bar { width: 110px; height: 10px; background: #333; border: 1px solid #666; border-radius: 5px; overflow: hidden; position: relative; }
+  .stamina-fill { height: 100%; background: linear-gradient(90deg, #43b52b, #8ef542); width: 65%; }
+  .stamina-text { position: absolute; inset: 0; font-size: 9px; text-align: center; line-height: 9px; text-shadow: 1px 1px #000; }
+
+  /* Правый верх: миникарта и иконки */
+  .top-right { position: absolute; top: 6px; right: 6px; display: flex; gap: 6px; align-items: flex-start; }
+  .top-icons { display: flex; gap: 4px; }
+  .circle-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: 2px solid #d4af37;
+    background: radial-gradient(circle, #4a3520, #1f160d); color: #ffd700;
+    font-size: 9px; text-align: center; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold;
+  }
+  .minimap {
+    width: 95px; height: 55px; background: rgba(15, 30, 20, 0.85); border: 2px solid #b8860b;
+    border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .minimap b { color: #ffd700; font-size: 11px; }
+
+  /* Правый центр: Квесты и AFK */
+  .right-panel {
+    position: absolute; top: 70px; right: 6px; width: 165px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .panel-box {
+    background: rgba(15, 15, 20, 0.78); border: 1px solid #8a6d3b; border-radius: 6px; padding: 6px; font-size: 10px;
+  }
+  .panel-box h4 { margin: 0 0 4px 0; color: #ffd700; font-size: 11px; }
+
+  /* Левый низ: Чат */
+  .chat-box {
+    position: absolute; bottom: 6px; left: 6px; width: 250px;
+    background: rgba(10, 10, 15, 0.78); border: 1px solid #666; border-radius: 6px; padding: 4px;
+  }
+  .chat-log { height: 64px; overflow-y: auto; font-size: 10px; margin-bottom: 4px; line-height: 1.3; }
+  .chat-input-row { display: flex; gap: 4px; }
+  .chat-input-row input {
+    flex: 1; background: rgba(0,0,0,0.6); border: 1px solid #555; color: #fff; padding: 3px 6px; font-size: 11px; border-radius: 4px;
+  }
+  .chat-input-row button { background: #8b5a2b; color: #fff; border: 1px solid #d4af37; border-radius: 4px; padding: 3px 8px; }
+
+  /* Правый низ: Главная панель управления */
+  .bottom-right {
+    position: absolute; bottom: 6px; right: 6px; display: flex; gap: 5px;
+    background: rgba(20, 15, 10, 0.85); border: 1px solid #b8860b; border-radius: 8px; padding: 5px;
+  }
+  .nav-btn {
+    width: 50px; height: 46px; background: linear-gradient(180deg, #5a3c22, #2e1d0f);
+    border: 1px solid #d4af37; border-radius: 6px; color: #ffe4a1; font-size: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-weight: bold;
+  }
+  .nav-btn:active { transform: scale(0.95); }
+  .nav-btn.battle-btn { background: linear-gradient(180deg, #9c2424, #4a0e0e); border-color: #ff6666; color: #fff; }
+
+  /* ===== МОДАЛЬНЫЕ ОКНА (РЮКЗАК / БОЙ) ===== */
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+    z-index: 50; align-items: center; justify-content: center;
+  }
+  .modal.active { display: flex; }
+
+  /* Окно Рюкзака */
+  .backpack-win {
+    width: 90%; max-width: 520px; height: 82%; background: #261b14;
+    border: 3px solid #c9973e; border-radius: 10px; display: flex; flex-direction: column; padding: 10px; position: relative;
+  }
+  .win-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #6b4c26; padding-bottom: 6px; margin-bottom: 8px;
+  }
+  .win-header h3 { margin: 0; color: #ffd700; }
+  .close-btn { background: #900; color: #fff; border: 1px solid #f55; border-radius: 4px; width: 26px; height: 26px; font-weight: bold; cursor: pointer; }
+  .backpack-content { display: flex; gap: 10px; flex: 1; overflow: hidden; }
+  .inv-grid {
+    flex: 1.2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-content: start; overflow-y: auto;
+  }
+  .inv-slot {
+    aspect-ratio: 1; background: #140e0a; border: 2px solid #594126; border-radius: 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 10px; text-align: center; padding: 2px; position: relative;
+  }
+  .inv-slot.selected { border-color: #ffd700; box-shadow: 0 0 8px #ffd700; }
+  .inv-slot .qty { position: absolute; bottom: 2px; right: 4px; font-size: 9px; color: #0f0; }
+
+  .item-details {
+    flex: 1; background: rgba(0,0,0,0.6); border: 1px solid #6b4c26; border-radius: 6px;
+    padding: 8px; font-size: 11px; overflow-y: auto;
+  }
+  .item-details h4 { margin: 0 0 6px 0; color: #ff9933; }
+
+  /* ===== ЭКРАН ПОШАГОВОГО БОЯ ===== */
+  .battle-arena {
+    width: 96%; height: 92%; background: linear-gradient(180deg, #1b1633 0%, #3d2c4f 50%, #2d3830 50%, #1d241f 100%);
+    border: 3px solid #d4af37; border-radius: 10px; position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 10px;
+  }
+  .battle-bars { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  .team-hp-wrap { flex: 1; background: #222; border: 2px solid #b8860b; border-radius: 8px; height: 22px; position: relative; overflow: hidden; }
+  .team-hp-fill { height: 100%; transition: width 0.3s; }
+  .hp-left { background: linear-gradient(90deg, #b32424, #ff5533); }
+  .hp-right { background: linear-gradient(90deg, #247bb3, #33ccff); }
+  .team-hp-text { position: absolute; inset: 0; text-align: center; line-height: 19px; font-weight: bold; text-shadow: 1px 1px #000; }
+
+  .battle-field { display: flex; justify-content: space-between; align-items: center; flex: 1; padding: 0 25px; }
+  .squad { display: flex; flex-direction: column; gap: 14px; }
+  .fighter {
+    width: 68px; height: 68px; border-radius: 10px; border: 2px solid #ffd700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.5); font-size: 10px; text-align: center; transition: transform 0.2s;
+  }
+  .fighter.ally { border-color: #55ff55; }
+  .fighter.enemy { border-color: #ff5555; }
+  .fighter.attacking { transform: translateX(30px) scale(1.1); }
+  .fighter.enemy.attacking { transform: translateX(-30px) scale(1.1); }
+
+  .battle-controls { display: flex; justify-content: center; gap: 12px; align-items: center; }
+  .btn-action {
+    padding: 8px 16px; border: 2px solid #ffd700; border-radius: 6px;
+    background: #8b2222; color: #fff; font-weight: bold; cursor: pointer;
+  }
+  #battle-log { font-size: 11px; color: #ffeb99; text-align: center; min-height: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ===== ГОРОД ===== -->
+<div id="game-world">
+  <div class="buildings"></div>
+  <div id="street">
+    <!-- NPC -->
+    <div class="npc" style="left: 72%; top: 35%;" onclick="event.stopPropagation(); openBattle();">
+      <span class="char-label">Макаров (Квест)</span>
+      <span>NPC</span>
+    </div>
+    <div class="npc" style="left: 28%; top: 45%;" onclick="event.stopPropagation(); addChat('Люси', 'Удачного боя!');">
+      <span class="char-label">Люси</span>
+      <span>NPC</span>
+    </div>
+
+    <!-- Персонаж игрока -->
+    <div id="player">
+      <div class="char-label">
+        <span class="title">Владыка Фиора</span>
+        <span class="name" id="player-name-tag">варвар</span>
+      </div>
+      <div class="char-body">Герой</div>
+    </div>
+  </div>
+
+  <!-- ===== ИНТЕРФЕЙС (HUD) ===== -->
+  <div class="hud-layer">
+    <!-- Левый верх -->
+    <div class="top-left">
+      <div class="avatar">
+        Кан
+        <div class="lvl-badge" id="ui-lvl">94</div>
+      </div>
+      <div class="stats-top">
+        <div class="row-inline">
+          <b id="ui-name">варвар</b>
+          <span class="vip">VIP2</span>
+          <span>🪙 <span id="ui-gold">249</span></span>
+          <span>⚪ <span id="ui-silver">14774</span></span>
+        </div>
+        <div class="row-inline">
+          <span class="br">БР: <span id="ui-br">700238</span></span>
+          <div class="stamina-bar">
+            <div class="stamina-fill" id="ui-stam-fill"></div>
+            <div class="stamina-text" id="ui-stam-text">65 / 100</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Правый верх -->
+    <div class="top-right">
+      <div class="top-icons">
+        <div class="circle-btn" onclick="openBattle()">Арена</div>
+        <div class="circle-btn" onclick="alert('Событие дня: +20% к опыту!')">Событие</div>
+      </div>
+      <div class="minimap">
+        <b>Магнолия</b>
+        <span style="font-size:9px; color:#aaa;">Мир: 1 канал</span>
+      </div>
+    </div>
+
+    <!-- Правый центр: Квест и AFK -->
+    <div class="right-panel">
+      <div class="panel-box">
+        <h4>Задание (Основное)</h4>
+        <div>Победить стража Чистилища</div>
+        <div style="color:#5aff89; margin-top:3px;">Нажмите на «Бой» или Макарова</div>
+      </div>
+      <div class="panel-box">
+        <h4>Режим AFK...</h4>
+        <div>Получено опыта: <span id="afk-exp" style="color:#5aff89;">0</span></div>
+        <div>Время AFK: <span id="afk-time">00:00</span></div>
+      </div>
+    </div>
+
+    <!-- Левый низ: Чат -->
+    <div class="chat-box">
+      <div class="chat-log" id="chat-log">
+        <div><span style="color:#ff9900;">[Система]</span> Добро пожаловать в Магнолию!</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Сообщение в чат...">
+        <button onclick="sendChat()">Отпр.</button>
+      </div>
+    </div>
+
+    <!-- Правый низ: Панель управления -->
+    <div class="bottom-right">
+      <div class="nav-btn" onclick="alert('Окно Персонажа: Сила +120, Защита +85')">Персонаж</div>
+      <div class="nav-btn" onclick="openModal('modal-backpack')">Рюкзак</div>
+      <div class="nav-btn" onclick="alert('Вкладка Строй: выберите до 5 героев')">Строй</div>
+      <div class="nav-btn battle-btn" onclick="openBattle()">⚔️ Бой</div>
+      <div class="nav-btn" onclick="buyStamina()">Магазин</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== МОДАЛЬНОЕ ОКНО: РЮКЗАК ===== -->
+<div class="modal" id="modal-backpack">
+  <div class="backpack-win">
+    <div class="win-header">
+      <h3>Рюкзак</h3>
+      <button class="close-btn" onclick="closeModal('modal-backpack')">X</button>
+    </div>
+    <div class="backpack-content">
+      <div class="inv-grid" id="inv-grid"></div>
+      <div class="item-details" id="item-details">
+        <h4>Выберите предмет</h4>
+        <p>Нажмите на иконку слева, чтобы увидеть характеристики.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== МОДАЛЬНОЕ ОКНО: ПОШАГОВЫЙ БОЙ ===== -->
+<div class="modal" id="modal-battle">
+  <div class="battle-arena">
+    <div class="win-header">
+      <h3>Элитное подземелье: Хэйдс</h3>
+      <button class="close-btn" onclick="closeModal('modal-battle')">X</button>
+    </div>
+
+    <div class="battle-bars">
+      <div class="team-hp-wrap">
+        <div class="team-hp-fill hp-left" id="hp-left-bar" style="width:100%;"></div>
+        <div class="team-hp-text" id="hp-left-text">677504 / 677504</div>
+      </div>
+      <b style="color:#ffd700;">VS</b>
+      <div class="team-hp-wrap">
+        <div class="team-hp-fill hp-right" id="hp-right-bar" style="width:100%;"></div>
+        <div class="team-hp-text" id="hp-right-text">1500000 / 1500000</div>
+      </div>
+    </div>
+
+    <div id="battle-log">Бой начался! Выберите действие.</div>
+
+    <div class="battle-field">
+      <div class="squad">
+        <div class="fighter ally" id="ally-1"><b>варвар</b><span>Гл. герой</span></div>
+        <div class="fighter ally" id="ally-2"><b>Дьяволица Мира</b><span>Маг</span></div>
+      </div>
+      <div class="squad">
+        <div class="fighter enemy" id="enemy-1"><b>Гадес</b><span>Босс</span></div>
+        <div class="fighter enemy" id="enemy-2"><b>Страж</b><span>Воин</span></div>
+      </div>
+    </div>
+
+    <div class="battle-controls">
+      <button class="btn-action" onclick="doTurn()">Атаковать (Ход)</button>
+      <button class="btn-action" style="background:#b86b00;" onclick="instantWin()">Заверш. в 1 наж.</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== 1. ДАННЫЕ ИГРЫ =====
+  const state = {
+    lvl: 94, gold: 249, silver: 14774, br: 700238, stamina: 65,
+    afkSeconds: 0, afkExp: 0,
+    items: [
+      { id: 1, name: "Шерри S. Марионетка", qty: 1, cls: "Маг стихий", lvl: 1, hp: 74, spirit: 145, magic: 533, agi: 167, skill: "Бьёт по всем врагам. 30% шанс заморозить на 2 раунда." },
+      { id: 2, name: "Камень магии", qty: 59, cls: "Материал", lvl: 1, hp: 0, spirit: 0, magic: 0, agi: 0, skill: "Используется для усиления характеристик в Кузне." },
+      { id: 3, name: "Свиток опыта", qty: 22, cls: "Расходник", lvl: 1, hp: 0, spirit: 0, magic: 0, agi: 0, skill: "Даёт +5000 опыта выбранному спутнику." },
+      { id: 4, name: "Ключ Эльзы", qty: 3, cls: "Ключ ранга S", lvl: 50, hp: 420, spirit: 210, magic: 890, agi: 310, skill: "Призывает рыцаря-фею с массовым уроном." }
+    ]
+  };
+
+  function updateHUD() {
+    document.getElementById('ui-lvl').textContent = state.lvl;
+    document.getElementById('ui-gold').textContent = state.gold;
+    document.getElementById('ui-silver').textContent = state.silver;
+    document.getElementById('ui-br').textContent = state.br;
+    document.getElementById('ui-stam-fill').style.width = state.stamina + '%';
+    document.getElementById('ui-stam-text').textContent = state.stamina + ' / 100';
+  }
+
+  // ===== 2. ДВИЖЕНИЕ ПЕРСОНАЖА ПО ТАПУ НА ДОРОГУ =====
+  const street = document.getElementById('street');
+  const player = document.getElementById('player');
+  let pos = { x: window.innerWidth * 0.45, y: street.clientHeight * 0.55 };
+  let target = { x: pos.x, y: pos.y };
+
+  street.addEventListener('pointerdown', (e) => {
+    const rect = street.getBoundingClientRect();
+    target.x = e.clientX - rect.left;
+    target.y = Math.max(40, Math.min(rect.height - 10, e.clientY - rect.top));
+
+    // Визуальный кружок клика
+    const mark = document.createElement('div');
+    mark.className = 'tap-marker';
+    mark.style.left = target.x + 'px';
+    mark.style.top = target.y + 'px';
+    street.appendChild(mark);
+    setTimeout(() => mark.remove(), 500);
+  });
+
+  function gameLoop() {
+    const dx = target.x - pos.x;
+    const dy = target.y - pos.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 3) {
+      const speed = 3.2;
+      pos.x += (dx / dist) * speed;
+      pos.y += (dy / dist) * speed;
+      // Разворот спрайта
+      player.querySelector('.char-body').style.transform = dx < 0 ? 'scaleX(-1)' : 'scaleX(1)';
+    }
+    player.style.left = pos.x + 'px';
+    player.style.top = pos.y + 'px';
+    requestAnimationFrame(gameLoop);
+  }
+  gameLoop();
+
+  // ===== 3. AFK-РЕЖИМ И ЧАТ =====
+  setInterval(() => {
+    state.afkSeconds++;
+    if (state.afkSeconds % 5 === 0) state.afkExp += 200;
+    const m = String(Math.floor(state.afkSeconds / 60)).padStart(2, '0');
+    const s = String(state.afkSeconds % 60).padStart(2, '0');
+    document.getElementById('afk-time').textContent = `${m}:${s}`;
+    document.getElementById('afk-exp').textContent = state.afkExp;
+  }, 1000);
+
+  function addChat(author, text) {
+    const log = document.getElementById('chat-log');
+    log.innerHTML += `<div><b style="color:#55ff88;">[${author}]</b> ${text}</div>`;
+    log.scrollTop = log.scrollHeight;
+  }
+  function sendChat() {
+    const inp = document.getElementById('chat-input');
+    if (inp.value.trim()) {
+      addChat('варвар', inp.value.trim());
+      inp.value = '';
+    }
+  }
+
+  // ===== 4. РЮКЗАК =====
+  function renderInventory() {
+    const grid = document.getElementById('inv-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 16; i++) {
+      const item = state.items[i];
+      const slot = document.createElement('div');
+      slot.className = 'inv-slot';
+      if (item) {
+        slot.innerHTML = `<b>${item.name.split(' ')[0]}</b><span class="qty">${item.qty}</span>`;
+        slot.onclick = () => selectItem(item, slot);
+      }
+      grid.appendChild(slot);
+    }
+  }
+
+  function selectItem(item, el) {
+    document.querySelectorAll('.inv-slot').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('item-details').innerHTML = `
+      <h4>${item.name}</h4>
+      <div>Класс: ${item.cls} | Ур: ${item.lvl}</div>
+      <div style="margin:6px 0; color:#8ef542;">
+        ОЗ: ${item.hp} | Дух: ${item.spirit}<br>
+        Сила магии: ${item.magic} | Ловкость: ${item.agi}
+      </div>
+      <div style="color:#ccc;"><b>Навык:</b> ${item.skill}</div>
+    `;
+  }
+
+  // ===== 5. ПОШАГОВЫЙ БОЙ =====
+  let battle = { pHp: 677504, pMax: 677504, eHp: 1500000, eMax: 1500000, active: false };
+
+  function openBattle() {
+    if (state.stamina < 5) return alert('Не хватает энергии!');
+    state.stamina -= 5;
+    updateHUD();
+    battle.pHp = battle.pMax;
+    battle.eHp = battle.eMax;
+    battle.active = true;
+    updateBattleUI();
+    document.getElementById('battle-log').textContent = 'Нажмите «Атаковать», чтобы сделать ход!';
+    openModal('modal-battle');
+  }
+
+  function updateBattleUI() {
+    document.getElementById('hp-left-bar').style.width = Math.max(0, (battle.pHp / battle.pMax) * 100) + '%';
+    document.getElementById('hp-left-text').textContent = `${Math.max(0, battle.pHp)} / ${battle.pMax}`;
+    document.getElementById('hp-right-bar').style.width = Math.max(0, (battle.eHp / battle.eMax) * 100) + '%';
+    document.getElementById('hp-right-text').textContent = `${Math.max(0, battle.eHp)} / ${battle.eMax}`;
+  }
+
+  function doTurn() {
+    if (!battle.active) return;
+    const dmg = Math.floor(250000 + Math.random() * 150000);
+    battle.eHp -= dmg;
+    document.getElementById('ally-1').classList.add('attacking');
+    setTimeout(() => document.getElementById('ally-1').classList.remove('attacking'), 200);
+
+    if (battle.eHp <= 0) {
+      finishBattle(true);
+      return;
+    }
+
+    setTimeout(() => {
+      const eDmg = Math.floor(80000 + Math.random() * 70000);
+      battle.pHp -= eDmg;
+      document.getElementById('enemy-1').classList.add('attacking');
+      setTimeout(() => document.getElementById('enemy-1').classList.remove('attacking'), 200);
+      document.getElementById('battle-log').textContent = `Вы нанесли ${dmg} урона! Гадес ответил на ${eDmg}!`;
+      if (battle.pHp <= 0) finishBattle(false);
+      updateBattleUI();
+    }, 300);
+
+    updateBattleUI();
+  }
+
+  function instantWin() {
+    if (!battle.active) return;
+    battle.eHp = 0;
+    updateBattleUI();
+    finishBattle(true);
+  }
+
+  function finishBattle(won) {
+    battle.active = false;
+    if (won) {
+      state.silver += 500;
+      state.br += 150;
+      updateHUD();
+      document.getElementById('battle-log').textContent = 'ПОБЕДА! Получено +500 серебра и +150 БР!';
+      addChat('Система', 'Вы победили Элитного Хэйдса!');
+    } else {
+      document.getElementById('battle-log').textContent = 'Поражение... Усильте героев в Рюкзаке!';
+    }
+  }
+
+  function buyStamina() {
+    if (state.gold >= 10) {
+      state.gold -= 10;
+      state.stamina = 100;
+      updateHUD();
+      addChat('Магазин', 'Энергия восстановлена до 100!');
+    }
+  }
+
+  function openModal(id) {
+    if (id === 'modal-backpack') renderInventory();
+    document.getElementById(id).classList.add('active');
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+  updateHUD();
+</script>
+</body>
+</html>
