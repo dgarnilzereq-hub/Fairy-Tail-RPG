@@ -181,7 +181,7 @@ if (state.elementEnergy < cost) return alert(`Для изучения нужно
 state.elementEnergy -= cost;
 sk.learned.push(id);
 sk[slotKeyForSpell(sp)] = { id: id, lv: 1 };
-addChat('Магия', `📘 ${heroDisplayName(k)} изучил «${sp.name}» и装备 в слот!`);
+addChat('Магия', `📘 ${heroDisplayName(k)} изучил «${sp.name}» и поместил в слот!`);
 saveGame(); renderChar();
 }
 function upgradeSkillSlot(slotKey) {
@@ -206,7 +206,7 @@ const slots = [
 const slotsHtml = slots.map(sl => {
 const eq = sk[sl.key];
 const sp = eq ? spellById(eq.id) : null;
-const cost = sp ? sp.lvCost = eq.lv * (sp.type === 'ult' ? 25 : 10) : 0;
+const cost = sp ? eq.lv * (sp.type === 'ult' ? 25 : 10) : 0;
 return `<div class="sk-slot ${sl.ult ? 'ult-slot' : ''}">
 <div class="sk-ico">${sp ? sp.ico : '➕'}</div>
 <div class="sk-info">
@@ -226,7 +226,7 @@ return `<div class="sp-card ${learned ? 'sp-learned' : ''} ${equipped ? 'sp-equi
 <div class="sp-ico">${sp.ico}</div><b>${sp.name}</b>
 <div style="color:#8ef542;">Урон +${sp.base}</div>
 <div style="color:#aaa;font-size:8px;">${sp.desc}</div>
-<div style="color:#80f3ff;">${learned ? (equipped ? '装备 ✓' : 'Изучено') : `Изучить: ${cost} ⚡`}</div>
+<div style="color:#80f3ff;">${learned ? (equipped ? 'В слоте ✓' : 'Изучено') : `Изучить: ${cost} ⚡`}</div>
 </div>`;
 }).join('');
 box.innerHTML = `<div class="char-layout">
@@ -325,7 +325,7 @@ if ((state.mats[h.promoMat] || 0) < 1) return alert(`Нужен материал
 state.mats[h.promoMat]--;
 state.heroPromoted[k] = true;
 state.br += 300;
-addChat('Повышение', `⬆️ ${h.name} повышен до ранга ${h.rank}+! (+300 БР, статы ×1.5)`);
+addChat('Повышение', `⬆️ ${h.name} повышен! (+300 БР, статы ×1.5)`);
 updateHUD(); saveGame(); renderChar();
 }
 function renderCharTabPromotion(box) {
@@ -349,9 +349,9 @@ box.innerHTML = `<div class="char-layout">
 <div class="cc-name">${h.name} <span class="rank-badge rank-${h.rank}">${h.rank}</span> ${done ? '✅' : ''}</div>
 <div class="promo-compare" style="margin-top:6px;">
 <div class="promo-col"><div style="color:#ffd700;text-align:center;margin-bottom:3px;">До повышения</div>
-${statLine('Магия', Math.floor(h.matk * heroMult(k) / 1.5), after.atk)}
-${statLine('Дух', Math.floor(h.spirit * heroMult(k) / 1.5), after.def)}
-${statLine('Ловк.', Math.floor(h.agi * heroMult(k) / 1.5), after.spd)}
+${statLine('Магия', before.atk, after.atk)}
+${statLine('Дух', before.def, after.def)}
+${statLine('Ловк.', before.spd, after.spd)}
 <div style="color:#80f3ff;margin-top:3px;">Навык 15% оглушить</div></div>
 <div class="promo-col after-col"><div style="color:#5aff89;text-align:center;margin-bottom:3px;">После повышения</div>
 <div class="cond-row"><span>Магия</span><b>${after.atk}</b></div>
@@ -448,5 +448,4 @@ addChat('Магазин', '🍎 Куплен Плод потенциала!');
 updateHUD(); saveGame();
 }
 
-// первичная инициализация новых полей
 ensureCharState();
