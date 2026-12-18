@@ -73,22 +73,29 @@ function createAuctionState(heroObj) {
 }
 
 const defaultState = {
-  nickname: 'Zeref', lvl: 1, exp: 0, nextExp: calcNextExp(1),
-  gold: 50, silver: 500, br: 100, stamina: 100, lastEnergyAt: Date.now(),
-  afkSeconds: 0, afkExp: 0, questWins: 0, dailyDone: false,
-  gear: { weapon: 1, armor: 1, gem: 1 }, guild: { lvl: 1, xp: 0, nextXp: 200 },
-  pentagramLvl: 1, tavernBuffTurns: 0, bossStage: 0,
-  stones: { green: 60, blue: 10, purple: 0, gold: 0, red: 0 },
-  ownedHeroes: ['zeref'], heroStars: { zeref: 1 }, heroBonusLvls: { zeref: 0 },
-  squad: ['zeref', '', '', '', '', ''],
-  auction: createAuctionState(getAuctionPool()[0]),
-  items: [
-    makeHeroCardItem('sherry', 1),
-    { id: 6, name: "Карта энергии", qty: 3, cls: "Особый ресурс", skill: "Прибавляет +50 энергии без лимита (хоть до 100 000+).", usable: "Пополнить (+50 ⚡)" },
-    { id: 5, name: "Карта смены имени", qty: 2, cls: "Особый предмет", skill: "Позволяет сменить игровой никнейм.", usable: "Сменить никнейм" },
-    { id: 2, name: "Камень магии", qty: 2, cls: "Материал", skill: "Даёт +60 БР при использовании.", usable: "Усилить (+60 БР)" },
-    { id: 3, name: "Свиток опыта", qty: 2, cls: "Расходник", skill: "Даёт +150 опыта герою.", usable: "Использовать (+150 опыта)" }
-  ]
+nickname: 'Zeref', lvl: 1, exp: 0, nextExp: calcNextExp(1),
+gold: 50, silver: 500, br: 100, stamina: 100, lastEnergyAt: Date.now(),
+afkSeconds: 0, afkExp: 0, questWins: 0, dailyDone: false,
+gear: { weapon: 1, armor: 1, gem: 1 }, guild: { lvl: 1, xp: 0, nextXp: 200 },
+pentagramLvl: 1, tavernBuffTurns: 0, bossStage: 0,
+stones: { green: 60, blue: 10, purple: 0, gold: 0, red: 0 },
+ownedHeroes: ['zeref'], heroStars: { zeref: 1 }, heroBonusLvls: { zeref: 0 },
+squad: ['zeref', '', '', '', '', ''],
+auction: createAuctionState(getAuctionPool()[0]),
+// ===== НОВЫЕ ПОЛЯ: РАНГ / МАГИЯ / ТРЕНИРОВКИ / ПОТЕНЦИАЛ =====
+elementEnergy: 0, reputation: 0, rankIdx: 0, rankOrders: 0, rankDailyDate: '',
+crystals: 0, fruits: 1,
+mats: { storm: 0, tear: 0, heart: 0, core: 0 },
+heroTrain: {}, heroSkills: {}, heroPot: {}, heroPromoted: {},
+charSel: 'zeref', magicSel: 'zeref', rankSel: 'zeref', potSel: 'zeref',
+promoSel: null, trainMode: 'normal', magicCatTab: 'magic',
+items: [
+makeHeroCardItem('sherry', 1),
+{ id: 6, name: "Карта энергии", qty: 3, cls: "Особый ресурс", skill: "Прибавляет +50 энергии без лимита (хоть до 100 000+).", usable: "Пополнить (+50 ⚡)" },
+{ id: 5, name: "Карта смены имени", qty: 2, cls: "Особый предмет", skill: "Позволяет сменить игровой никнейм.", usable: "Сменить никнейм" },
+{ id: 2, name: "Камень магии", qty: 2, cls: "Материал", skill: "Даёт +60 БР при использовании.", usable: "Усилить (+60 БР)" },
+{ id: 3, name: "Свиток опыта", qty: 2, cls: "Расходник", skill: "Даёт +150 опыта герою.", usable: "Использовать (+150 опыта)" }
+]
 };
 
 let state = JSON.parse(JSON.stringify(defaultState));
