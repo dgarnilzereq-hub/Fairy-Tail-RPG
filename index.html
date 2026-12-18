@@ -504,14 +504,9 @@
   const SAVE_V2 = 'magnolia_rpg_v2';
 
   const heroCatalog = [
-    { name: 'zeref', role: 'Гл. герой', ico: '🔥', color: '#a83c2b' },
-    { name: 'Дьяволица Мира', role: 'Тёмный маг', ico: '😈', color: '#7a2064' },
-    { name: 'Леон', role: 'Магия льда', ico: '❄️', color: '#2b6cb0' },
-    { name: 'Молодой Нацу', role: 'Драгонслеер', ico: '🐉', color: '#c0392b' },
-    { name: 'Кана', role: 'Карты магии', ico: '🃏', color: '#8e6b23' },
-    { name: 'Шерри', role: 'Марионетка', ico: '🎭', color: '#4c7a34' },
-    { name: 'Эльза', role: 'Рыцарь Титания', ico: '⚔️', color: '#b52b45' }
-  ];
+    { name: 'zeref', role: 'Гл. герой', ico: '🔥', img: 'img/hero.png', color: '#a83c2b' },
+    { name: 'Дьяволица Мира', role: 'Тёмный маг', ico: '😈', img: '', color: '#7a2064' },
+    // у кого img пустой '', тот останется значком, пока не загрузите его картинку
 
   const defaultState = {
     lvl: 1, exp: 0, nextExp: 2000, gold: 249, silver: 14774, br: 700238, stamina: 65,
@@ -784,18 +779,21 @@
     const leftZone = document.getElementById('left-zone');
     let leftHtml = buildPentagramSVG(pentSlotsLeft, '#7fd4ff', '#ffd700');
     leftHtml += `<div class="battle-happy">😺</div>`;
-    state.squad.forEach((heroName, idx) => {
+    statestate.squad.forEach((heroName, idx) => {
       if (!heroName) return;
       const h = heroCatalog.find(x => x.name === heroName) || heroCatalog[0];
       const p = pentSlotsLeft[idx];
       const isCenter = idx === 5;
+      const bodyView = h.img
+        ? `<img src="${h.img}" style="width:100%; height:100%; object-fit:contain;">`
+        : h.ico;
       leftHtml += `
         <div class="bfighter ally ${isCenter ? 'center-hero' : ''}" id="ally-${idx}" style="left:${p.x}%; top:${p.y}%; z-index:${p.z};">
           <div class="bf-tag">
             <span class="bf-name" style="color:${isCenter ? '#00ffff' : '#fff'}">${h.name}${isCenter ? ' ★' : ''}</span>
             <div class="bf-hp"><div class="bf-hp-in" id="ally-hp-${idx}"></div></div>
           </div>
-          <div class="bf-body" style="background:${h.color};">${h.ico}</div>
+          <div class="bf-body" style="${h.img ? 'background:transparent; border:none; box-shadow:none; width:54px; height:64px;' : 'background:' + h.color};">${bodyView}</div>
         </div>`;
     });
     leftZone.innerHTML = leftHtml;
