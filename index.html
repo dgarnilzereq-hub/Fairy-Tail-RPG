@@ -11,7 +11,6 @@
 <div id="viewport">
   <div id="world-track">
     <div id="street">
-
       <div class="entity npc npc-romeo" style="left: 260px; top: 34%;" onclick="addChat('Ромео', 'В Таверне листай страницы ◀ ▶, нанимай за эмблемы и торгуйся в Аукционе за золото!')">
         <span class="char-label">Ромео</span>
         <div class="sprite"><div class="sp-head"><div class="sp-hair"></div></div><div class="sp-torso"></div><div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div></div>
@@ -54,33 +53,53 @@
         </div>
         <div class="shadow"></div>
       </div>
-
     </div>
   </div>
 </div>
 
 <!-- HUD -->
 <div class="hud-layer">
-  <div class="hud-top">
-    <div class="top-left">
-      <div class="avatar" id="ui-avatar">Z<div class="lvl-badge" id="ui-lvl">1</div></div>
-      <div class="stats-top">
-        <div class="row-inline"><b id="ui-nick">Zeref</b> <span class="vip">Ур.<span id="ui-lvl-text">1/150</span></span><span>🪙 <span id="ui-gold">50</span></span><span>⚪ <span id="ui-silver">500</span></span></div>
-        <div class="row-inline">
-          <span class="br">БР: <span id="ui-br">100</span></span>
-          <div class="stamina-bar" id="ui-stam-bar"><div class="stamina-fill" id="ui-stam-fill"></div><div class="stamina-text" id="ui-stam-text">100 / 100</div></div>
+  
+  <!-- НОВЫЙ ВЕРХНИЙ ПАНЕЛЬ (СТИЛЬ СКРИНШОТА) -->
+  <div class="hud-top-new">
+    <div class="hud-left-panel">
+      <div class="avatar-container">
+        <div class="lvl-circle" id="ui-lvl-circle">1</div>
+        <div class="avatar-frame">
+           <img src="img/hero.png" alt="Avatar" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
         </div>
-        <div class="row-inline">
-          <div class="exp-mini"><div class="exp-mini-fill" id="ui-exp-fill"></div></div>
-          <span style="font-size:9px; color:#d8b4fe;" id="ui-exp-text">0 / 100 EXP</span>
-          <span style="font-size:9px; color:#8ef542;" id="ui-regen-text">⚡ Полная (100)</span>
+      </div>
+      
+      <div class="stats-column">
+        <div class="stat-row-big">
+          <span class="label-br">БР:</span>
+          <span class="val-br" id="ui-br">100</span>
+        </div>
+        
+        <div class="nick-vip-row">
+          <span class="nickname" id="ui-nick">Zeref</span>
+          <button class="vip-btn" id="ui-vip-btn" onclick="openVipMenu()">VIP0</button>
+        </div>
+
+        <div class="currency-row">
+          <div class="curr-item"><span class="ico-gold">🪙</span> <span id="ui-gold">50</span></div>
+          <div class="curr-item"><span class="ico-silver">⚪</span> <span id="ui-silver">500</span></div>
+        </div>
+
+        <div class="social-row">
+          <div class="soc-item"><span class="ico-rep">🛡️</span> <span id="ui-rep">0</span></div>
+          <div class="soc-item"><span class="ico-honor">⭐</span> <span id="ui-honor">0</span></div>
+          <button class="pay-btn" onclick="alert('Функция оплаты скоро будет доступна!')">Оплата</button>
         </div>
       </div>
     </div>
-    <div class="top-right">
-      <div class="circle-btn" onclick="openModal('modal-unlocks')">Путь<br>150</div>
-      <div class="circle-btn" onclick="openModal('modal-events')">Ивенты</div>
-      <div class="minimap"><b>Магнолия</b><span style="font-size:9px; color:#8ef542;" id="ui-coords">X: 450</span></div>
+
+    <div class="hud-right-panel">
+      <div class="energy-bar-container">
+        <div class="energy-fill" id="ui-stam-fill"></div>
+        <div class="energy-text" id="ui-stam-text">100 / 100</div>
+      </div>
+      <div style="font-size:9px; color:#8ef542; text-align:right; margin-top:2px;" id="ui-regen-text">⚡ Полная</div>
     </div>
   </div>
 
@@ -287,9 +306,19 @@
   </div>
 </div>
 
+<!-- МОДАЛЬНОЕ ОКНО VIP -->
+<div class="modal" id="modal-vip">
+  <div class="win-box" style="max-width:360px;">
+    <div class="win-header"><h3>💎 VIP Привилегии</h3><button class="close-btn" onclick="closeModal('modal-vip')">X</button></div>
+    <div id="vip-menu-content" style="padding:5px;"></div>
+    <button class="btn-gold" style="width:100%; margin-top:8px;" onclick="claimVipDaily()">🎁 Забрать ежедневную награду</button>
+  </div>
+</div>
+
 <script src="heroes.js"></script>
 <script src="core.js"></script>
 <script src="features.js"></script>
 <script src="rank_magic.js"></script>
+<script src="vip.js"></script>
 </body>
 </html>
