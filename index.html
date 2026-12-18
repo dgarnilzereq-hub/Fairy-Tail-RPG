@@ -115,11 +115,25 @@
   <div class="win-box wide">
     <div class="win-header"><h3 id="modal-char-title">Персонаж (Zeref)</h3><button class="close-btn" onclick="closeModal('modal-char')">X</button></div>
     <div id="char-summary" style="margin-bottom:6px; color:#8ef542; font-size:11px;"></div>
-    <div class="tab-bar">
-      <button class="tab-btn active" id="tab-char-gear" onclick="switchCharTab('gear')">⚔️ Снаряжение</button>
-      <button class="tab-btn" id="tab-char-roster" onclick="switchCharTab('roster')">👥 Мои персонажи (<span id="roster-count">1</span>)</button>
-    </div>
-    <div class="scroll-body" id="char-tab-content"></div>
+    <<div class="tab-bar char-main-tabs">
+  <button class="tab-btn active" onclick="switchCharTab('character')" id="tab-char-character">
+    🧙 Персонаж
+  </button>
+
+  <button class="tab-btn" onclick="switchCharTab('magic')" id="tab-char-magic">
+    ✨ Магия
+  </button>
+
+  <button class="tab-btn" onclick="switchCharTab('development')" id="tab-char-development">
+    🏆 Развитие
+  </button>
+
+  <button class="tab-btn" onclick="switchCharTab('potential')" id="tab-char-potential">
+    💎 Потенциал
+  </button>
+</div>
+
+<div class="scroll-body" id="char-tab-content"></div>
     <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
       <span style="font-size:10px; color:#aaa;">Усиление шмота и персонажей расходует ⚪ Серебро.</span>
       <button class="btn-gold" style="background:#522; border-color:#f66;" onclick="resetSave()">Сбросить до 1 ур. и 100 БР</button>
