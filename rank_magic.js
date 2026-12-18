@@ -94,7 +94,7 @@ ${inSquad ? '<span class="pt-battle">В бою</span>' : ''}
 }).join('');
 }
 
-// ===== ВКЛАДКА 1: ПЕРСОНАЖ =====
+// ===== ВКЛАДКА 1: ПЕРСОНАЖ (тренировка характеристик) =====
 function selectCharHero(k) { state.charSel = k; saveGame(); renderChar(); }
 function setTrainMode(mode) { state.trainMode = mode; renderChar(); }
 function enhanceSelected() {
@@ -161,7 +161,7 @@ ${trainBar('🏃 Ловкость', s.agi)}
 }
 
 // ===== ВКЛАДКА 2: МАГИЯ =====
-function selectMagicHero(k) { state.magicSel = k; saveGame(); renderChar(); }
+function selectMagicHero(k) { state.magicSel = k; saveGame(); renderMagic(); }
 function ensureHeroSkills(k) {
 if (!state.heroSkills[k]) state.heroSkills[k] = { learned: [], r1: null, r2: null, r3: null, ult: null };
 const sk = state.heroSkills[k];
@@ -170,7 +170,7 @@ return sk;
 }
 function spellById(id) { return SPELL_CATALOG.find(x => x.id === id); }
 function slotKeyForSpell(sp) { return sp.type === 'ult' ? 'ult' : 'r' + sp.round; }
-function switchMagicCat(tab) { state.magicCatTab = tab; renderChar(); }
+function switchMagicCat(tab) { state.magicCatTab = tab; renderMagic(); }
 function learnSpell(id) {
 ensureCharState();
 const k = state.magicSel, sk = ensureHeroSkills(k), sp = spellById(id);
@@ -182,7 +182,7 @@ state.elementEnergy -= cost;
 sk.learned.push(id);
 sk[slotKeyForSpell(sp)] = { id: id, lv: 1 };
 addChat('Магия', `📘 ${heroDisplayName(k)} изучил «${sp.name}» и поместил в слот!`);
-saveGame(); renderChar();
+saveGame(); renderMagic();
 }
 function upgradeSkillSlot(slotKey) {
 ensureCharState();
@@ -194,7 +194,7 @@ if (state.elementEnergy < cost) return alert(`Нужно ${cost} ⚡ энерг�
 state.elementEnergy -= cost; eq.lv++;
 state.br += 8;
 addChat('Магия', `⬆️ «${sp.name}» Ур.${eq.lv} (+8 БР)!`);
-updateHUD(); saveGame(); renderChar();
+updateHUD(); saveGame(); renderMagic();
 }
 function slotDmg(sp, lv) { return sp.type === 'ult' ? sp.base + lv * 150 : sp.base + lv * 40; }
 function renderCharTabMagic(box) {
@@ -252,7 +252,7 @@ ensureCharState();
 if (state.silver < 100) return alert('Нужно 100 ⚪ на снаряжение для заказа!');
 state.silver -= 100; state.rankOrders++; state.reputation += 10;
 addChat('Ранг', `📜 Заказ выполнен! +10 репутации.`);
-updateHUD(); saveGame(); renderChar();
+updateHUD(); saveGame(); renderRank();
 }
 function claimRankDaily() {
 ensureCharState();
@@ -262,7 +262,7 @@ const cur = RANK_LADDER[state.rankIdx];
 state.rankDailyDate = today;
 state.silver += cur.dailySilver; state.crystals += cur.dailyCrystals;
 addChat('Ранг', `🎁 Награда ранга ${cur.rank}: +${cur.dailySilver} ⚪ и +${cur.dailyCrystals} 💠!`);
-updateHUD(); saveGame(); renderChar();
+updateHUD(); saveGame(); renderRank();
 }
 function promoteMageRank() {
 ensureCharState();
@@ -272,7 +272,7 @@ if (state.reputation < next.rep || state.questWins < next.wins || state.rankOrde
 state.rankIdx++;
 state.br += 500;
 addChat('Ранг', `🏅 Новый ранг мага: ${next.rank}! (+500 БР)`);
-updateHUD(); saveGame(); renderChar();
+updateHUD(); saveGame(); renderRank();
 }
 function condRow(label, have, need) {
 const ok = have >= need;
@@ -306,14 +306,14 @@ box.innerHTML = `<div style="font-size:10px;color:#ccc;margin-bottom:6px;">Ре�
 }
 
 // ===== ВКЛАДКА 4: ПОВЫШЕНИЕ (напарники, БЕЗ главного героя) =====
-function selectPromoHero(k) { state.promoSel = k; renderChar(); }
+function selectPromoHero(k) { state.promoSel = k; renderRank(); }
 function buyPromoMat(mat) {
 ensureCharState();
 const m = PROMO_MATS[mat];
 if (state.silver < m.cost) return alert(`Нужно ${m.cost} ⚪!`);
 state.silver -= m.cost; state.mats[mat] = (state.mats[mat] || 0) + 1;
 addChat('Повышение', `🛒 Куплен ${m.ico} ${m.name} (всего: ${state.mats[mat]}).`);
-updateHUD(); saveGame(); renderChar();
+updateHUD(); saveGame(); renderRank();
 }
 function promoteHero() {
 ensureCharState();
@@ -326,7 +326,7 @@ state.mats[h.promoMat]--;
 state.heroPromoted[k] = true;
 state.br += 300;
 addChat('Повышение', `⬆️ ${h.name} повышен! (+300 БР, статы ×1.5)`);
-updateHUD(); saveGame(); renderChar();
+updateHUD(); saveGame(); renderRank();
 }
 function renderCharTabPromotion(box) {
 ensureCharState();
@@ -371,7 +371,7 @@ ${condRow('Уровень героя', state.lvl, h.promoReqLvl)}
 }
 
 // ===== ВКЛАДКА 5: ПОТЕНЦИАЛ (все персонажи) =====
-function selectPotHero(k) { state.potSel = k; state.potPending = null; renderChar(); }
+function selectPotHero(k) { state.potSel = k; state.potPending = null; renderRank(); }
 function potStatus(pct) { return pct >= 41 ? 'Легендарный' : (pct >= 21 ? 'Редкий' : 'Обычный'); }
 function potStatusColor(pct) { return pct >= 41 ? '#ff5555' : (pct >= 21 ? '#c084fc' : '#cbd5e1'); }
 function rollPotentialSilver() {
@@ -379,7 +379,7 @@ ensureCharState();
 if (state.silver < 20000) return alert('Нужно 20 000 ⚪!');
 state.silver -= 20000;
 state.potPending = { key: state.potSel, pct: 1 + Math.floor(Math.random() * 20) };
-updateHUD(); saveGame(); renderChar();
+updateHUD(); saveGame(); renderRank();
 }
 function rollPotentialFruit() {
 ensureCharState();
@@ -390,7 +390,7 @@ let spike = '';
 if (Math.random() < 0.25) { pct = Math.min(50, pct + 5); spike = ' 🔥 ВСПЛЕСК +5%!'; }
 state.potPending = { key: state.potSel, pct: pct };
 addChat('Потенциал', `🍎 Переброс: ${pct}%${spike}`);
-updateHUD(); saveGame(); renderChar();
+updateHUD(); saveGame(); renderRank();
 }
 function acceptPotential() {
 const p = state.potPending; if (!p) return;
@@ -400,9 +400,9 @@ const brAdd = Math.max(0, Math.round((p.pct - old) * 4));
 state.br += brAdd;
 addChat('Потенциал', `💎 ${heroDisplayName(p.key)}: потенциал ${p.pct}% (+${brAdd} БР)!`);
 state.potPending = null;
-updateHUD(); saveGame(); renderChar();
+updateHUD(); saveGame(); renderRank();
 }
-function rejectPotential() { state.potPending = null; renderChar(); }
+function rejectPotential() { state.potPending = null; renderRank(); }
 function renderCharTabPotential(box) {
 ensureCharState();
 const k = state.potSel, h = getHeroByKey(k);
