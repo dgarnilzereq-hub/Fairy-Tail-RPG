@@ -327,6 +327,10 @@ function setupBattleArena() {
   updateBattleUI();
 }
 function updateBattleUI() {
+  // Обновить кнопку покупки энергии если открыта модалка
+if (document.getElementById('modal-energy-buy').classList.contains('active')) {
+  openEnergyBuyModal();
+}
   const pPct = Math.max(0, (battle.pHp / battle.pMax) * 100), ePct = Math.max(0, (battle.eHp / battle.eMax) * 100);
   document.getElementById('hp-left-bar').style.width = pPct + '%';
   document.getElementById('hp-left-text').textContent = `${Math.max(0, battle.pHp)} / ${battle.pMax}`;
