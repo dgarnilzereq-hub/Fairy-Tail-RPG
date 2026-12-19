@@ -46,7 +46,6 @@ function openVipMenu() {
         html += `<div style="text-align:center; color:#5aff89; padding:10px; border:1px solid #5aff89; border-radius:6px;">🏆 Максимальный VIP достигнут!</div>`;
     }
 
-    // Список всех уровней (для наглядности)
     html += `<div style="margin-top:10px; max-height:150px; overflow-y:auto; border-top:1px solid #444; padding-top:5px;">`;
     VIP_LEVELS.forEach(v => {
         const isCurrent = v.lvl === state.vipLvl;
@@ -67,7 +66,7 @@ function buyVip(lvl, price) {
     state.vipLvl = lvl;
     state.br += VIP_LEVELS[lvl].bonusBr;
     addChat('VIP', `🎉 Поздравляем! Вы получили статус ${VIP_LEVELS[lvl].name}! (+${VIP_LEVELS[lvl].bonusBr} БР)`);
-    updateHUD(); saveGame(); openVipMenu(); // Обновить меню
+    updateHUD(); saveGame(); openVipMenu();
 }
 
 function claimVipDaily() {
