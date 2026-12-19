@@ -71,7 +71,6 @@ function createAuctionState(heroObj) {
   const start = heroObj.auctionPrice || 25;
   return { heroKey: heroObj.key, startPrice: start, currentPrice: start, myBid: 0, secondsLeft: 1800, rivalTarget: start + 15 + Math.floor(Math.random() * 25) };
 }
-
 const defaultState = {
   nickname: 'Zeref', lvl: 1, exp: 0, nextExp: calcNextExp(1),
   gold: 50, silver: 500, br: 100, stamina: 100, lastEnergyAt: Date.now(),
@@ -82,24 +81,21 @@ const defaultState = {
   ownedHeroes: ['zeref'], heroStars: { zeref: 1 }, heroBonusLvls: { zeref: 0 },
   squad: ['zeref', '', '', '', '', ''],
   auction: createAuctionState(getAuctionPool()[0]),
-  // ===== НОВЫЕ ПОЛЯ: РАНГ / МАГИЯ / ТРЕНИРОВКИ / ПОТЕНЦИАЛ =====
   elementEnergy: 0, reputation: 0, rankIdx: 0, rankOrders: 0, rankDailyDate: '',
   crystals: 0, fruits: 1, honor: 0,
   mats: { storm: 0, tear: 0, heart: 0, core: 0 },
   heroTrain: {}, heroSkills: {}, heroPot: {}, heroPromoted: {},
   charSel: 'zeref', magicSel: 'zeref', rankSel: 'zeref', potSel: 'zeref',
   promoSel: null, trainMode: 'normal', magicCatTab: 'magic',
-  // ===== VIP =====
   vipLvl: 0, vipLastClaim: '',
-  // ===== КАРТА / ЗАДАНИЯ =====
   quests: [], completedQuests: [], activeQuest: null, currentLocation: 'magnolia',
   settings: { showPlayers: true, musicOn: false },
   items: [
     makeHeroCardItem('sherry', 1),
-    { id: 6, name: "Карта энергии", qty: 3, cls: "Особый ресурс", skill: "Прибавляет +50 энергии без лимита (хоть до 100 000+).", usable: "Пополнить (+50 ⚡)" },
-    { id: 5, name: "Карта смены имени", qty: 2, cls: "Особый предмет", skill: "Позволяет сменить игровой никнейм.", usable: "Сменить никнейм" },
-    { id: 2, name: "Камень магии", qty: 2, cls: "Материал", skill: "Даёт +60 БР при использовании.", usable: "Усилить (+60 БР)" },
-    { id: 3, name: "Свиток опыта", qty: 2, cls: "Расходник", skill: "Даёт +150 опыта герою.", usable: "Использовать (+150 опыта)" }
+    { id: 6, name: "Карта энергии", qty: 3, cls: "Особый ресурс", skill: "Прибавляет +50 энергии без лимита.", usable: "Пополнить (+50 ⚡)" },
+    { id: 5, name: "Карта смены имени", qty: 2, cls: "Особый предмет", skill: "Позволяет сменить никнейм.", usable: "Сменить никнейм" },
+    { id: 2, name: "Камень магии", qty: 2, cls: "Материал", skill: "Даёт +60 БР.", usable: "Усилить (+60 БР)" },
+    { id: 3, name: "Свиток опыта", qty: 2, cls: "Расходник", skill: "Даёт +150 опыта.", usable: "Использовать (+150 опыта)" }
   ]
 };
 
@@ -160,7 +156,6 @@ function getTitleByLevel(lvl) {
   if (lvl >= 10) return 'Рыцарь Хвоста Феи';
   return 'Маг Фиора';
 }
-
 function processEnergyRegen(isStartup) {
   const now = Date.now();
   if (!state.lastEnergyAt) state.lastEnergyAt = now;
@@ -212,11 +207,16 @@ function gainExp(amount) {
 }
 
 function updateHUD() {
-  // Левая панель нового дизайна
   const lvlCircle = document.getElementById('ui-lvl-circle');
   if (lvlCircle) lvlCircle.textContent = state.lvl;
   const uiNick = document.getElementById('ui-nick');
   if (uiNick) uiNick.textContent = state.nickname;
+  const titleEl = document.getElementById('player-title');
+  if (titleEl) titleEl.textContent = getTitleByLevel(state.lvl);
+  const nameLabel = document.getElementById('player-name-label');
+  if (nameLabel) nameLabel.textContent = state.nickname;
+  const charTitle = document.getElementById('modal-char-title');
+  if (charTitle) charTitle.textContent = `Персонаж (${state.nickname})`;
   const uiBr = document.getElementById('ui-br');
   if (uiBr) uiBr.textContent = state.br.toLocaleString();
   const uiGold = document.getElementById('ui-gold');
@@ -228,7 +228,6 @@ function updateHUD() {
   const uiHonor = document.getElementById('ui-honor');
   if (uiHonor) uiHonor.textContent = state.honor.toLocaleString();
 
-  // Кнопка VIP
   const vipBtn = document.getElementById('ui-vip-btn');
   if (vipBtn && typeof getVipData === 'function') {
     const vipData = getVipData();
@@ -236,7 +235,6 @@ function updateHUD() {
     vipBtn.style.background = state.vipLvl > 0 ? 'linear-gradient(180deg, #d4af37, #8a6d3b)' : 'linear-gradient(180deg, #555, #333)';
   }
 
-  // Энергия (правая панель)
   const stamPct = Math.min(100, state.stamina);
   const stamFill = document.getElementById('ui-stam-fill');
   if (stamFill) stamFill.style.width = stamPct + '%';
@@ -244,34 +242,29 @@ function updateHUD() {
   if (stamText) stamText.textContent = `${state.stamina} / 100`;
   updateEnergyRegenText();
 
-  // Цель уровня и квесты
   const nextM = levelMilestones.find(m => m.lvl > state.lvl);
   const nextUnlock = document.getElementById('next-unlock-text');
   if (nextUnlock) nextUnlock.textContent = nextM ? `Ур. ${nextM.lvl}: ${nextM.title}` : 'Все функции открыты!';
   const questText = document.getElementById('quest-text');
   if (questText) questText.textContent = `Побед в бою: ${state.questWins}`;
 
-  // Бафф таверны
   const buffEl = document.getElementById('tavern-buff-hud');
   if (buffEl) {
     buffEl.style.display = state.tavernBuffTurns > 0 ? 'block' : 'none';
     if (state.tavernBuffTurns > 0) buffEl.textContent = `🔥 Эль таверны: ${state.tavernBuffTurns} боя`;
   }
 
-  // Бейдж новых заданий
   const questBadge = document.getElementById('quest-badge');
   if (questBadge) {
     const hasNew = state.quests && state.quests.some(q => q.status === 'available');
     questBadge.style.display = hasNew ? 'inline' : 'none';
   }
 
-  // Блокировки кнопок навигации
   toggleLockBtn('btn-nav-rank', 'lock-rank', state.lvl >= 5);
   toggleLockBtn('btn-nav-magic', 'lock-magic', state.lvl >= 8);
   toggleLockBtn('btn-nav-shop', 'lock-shop', state.lvl >= 4);
   toggleLockBtn('btn-nav-guild', 'lock-guild', state.lvl >= 6);
 
-  // Проверка новых заданий при каждом обновлении HUD
   if (typeof checkNewQuests === 'function') checkNewQuests();
 }
 
@@ -281,7 +274,6 @@ function toggleLockBtn(btnId, lockId, unlocked) {
   if (btn) btn.classList.toggle('locked', !unlocked);
   if (lock) lock.style.display = unlocked ? 'none' : 'inline';
 }
-
 // ХОДЬБА ПО ГОРОДУ
 const worldTrack = document.getElementById('world-track');
 const street = document.getElementById('street');
@@ -314,13 +306,11 @@ function gameLoop() {
   const viewW = window.innerWidth;
   camX += (Math.max(0, Math.min(WORLD_W - viewW, pos.x - viewW / 2)) - camX) * 0.12;
   worldTrack.style.transform = `translate3d(${-camX}px, 0, 0)`;
-  const coordsEl = document.getElementById('ui-coords');
-  if (coordsEl) coordsEl.textContent = `X: ${Math.round(pos.x)}`;
   requestAnimationFrame(gameLoop);
 }
 gameLoop();
 
-// АФК И ТАЙМЕР
+// АФК
 let afkActive = false, afkCycleSec = 0, afkCycleExpEligibleSec = 0;
 
 function formatMinSec(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
@@ -360,8 +350,8 @@ function stopAfk(reason) {
   afkActive = false; afkCycleSec = 0; afkCycleExpEligibleSec = 0; player.classList.remove('is-afk');
   if (stayedSec > 0 && eligibleSec > 0 && state.lvl < MAX_LEVEL) {
     const partialExp = Math.floor(getAfkCycleExp() * (eligibleSec / AFK_CYCLE_SEC));
-    if (partialExp > 0) { state.afkExp += partialExp; gainExp(partialExp); addChat('АФК', `💤 ${reason} За ${formatMinSec(stayedSec)} получено ${partialExp} опыта (без энергии).`); }
-    else addChat('АФК', `💤 ${reason} Слишком мало времени для опыта.`);
+    if (partialExp > 0) { state.afkExp += partialExp; gainExp(partialExp); addChat('АФК', `💤 ${reason} За ${formatMinSec(stayedSec)} получено ${partialExp} опыта.`); }
+    else addChat('АФК', `💤 ${reason}`);
   } else addChat('АФК', `💤 ${reason}`);
   saveGame(); updateAfkUI();
 }
@@ -387,8 +377,8 @@ setInterval(() => {
     state.stamina += AFK_CYCLE_ENERGY;
     if (typeof ensureCharState === 'function') ensureCharState();
     state.elementEnergy = (state.elementEnergy || 0) + 5;
-    if (expGain > 0) { state.afkExp += expGain; gainExp(expGain); addChat('АФК', `💤 5 мин: +${expGain} опыта, +${AFK_CYCLE_ENERGY}⚡ и +5 стихий (всего ⚡: ${state.stamina}, ⚡стихий: ${state.elementEnergy}).`); }
-    else { updateHUD(); addChat('АФК', `💤 5 мин: +${AFK_CYCLE_ENERGY}⚡ и +5 стихий (лимит 36ч на опыт исчерпан).`); }
+    if (expGain > 0) { state.afkExp += expGain; gainExp(expGain); addChat('АФК', `💤 5 мин: +${expGain} опыта, +${AFK_CYCLE_ENERGY}⚡ и +5 стихий.`); }
+    else { updateHUD(); addChat('АФК', `💤 5 мин: +${AFK_CYCLE_ENERGY}⚡ и +5 стихий (лимит опыта).`); }
   }
   if (afkCycleSec % 5 === 0) saveGame();
   updateAfkUI();
@@ -406,7 +396,7 @@ function sendChat() {
   if (inp && inp.value.trim()) { addChat(state.nickname, inp.value.trim()); inp.value = ''; }
 }
 
-// РЮКЗАК И СМЕНА НИКА
+// РЮКЗАК
 let selectedItemId = null;
 
 function addItemToBag(template) {
@@ -436,7 +426,7 @@ function renderInventory() {
 function selectItem(item) {
   selectedItemId = item.id; renderInventory();
   const details = document.getElementById('item-details');
-  if (details) details.innerHTML = `<div><h4>${item.name}</h4><div>Класс: ${item.cls} | Кол-во: ${item.qty}</div> <div style="color:#ccc; margin-top:6px;"><b>Эффект:</b> ${item.skill}</div></div> <button class="btn-gold" style="margin-top:8px;" onclick="useItem('${item.id}')">${item.usable}</button>`;
+  if (details) details.innerHTML = `<div><h4>${item.name}</h4><div>Класс: ${item.cls} | Кол-во: ${item.qty}</div><div style="color:#ccc; margin-top:6px;"><b>Эффект:</b> ${item.skill}</div></div><button class="btn-gold" style="margin-top:8px;" onclick="useItem('${item.id}')">${item.usable}</button>`;
 }
 
 function useItem(id) {
@@ -448,28 +438,20 @@ function useItem(id) {
     item.qty--;
     if (!state.ownedHeroes.includes(h.key)) {
       state.ownedHeroes.push(h.key); state.heroStars[h.key] = 1; state.heroBonusLvls[h.key] = 0; state.br += h.baseBr;
-      addChat('Призыв!', `🎉 Маг «${h.name} [${h.rank}]» призван (+${h.baseBr} БР) и перенесён в «Персонажи» и «Строй»!`);
+      addChat('Призыв!', `🎉 Маг «${h.name} [${h.rank}]» призван (+${h.baseBr} БР)!`);
     } else {
       state.heroStars[h.key] = (state.heroStars[h.key] || 1) + 1;
       const brPlus = Math.round(h.baseBr * 0.5); state.br += brPlus;
-      addChat('Усиление!', `⭐ Дубликат! «${h.name}» усилен до ★${state.heroStars[h.key]} (+${brPlus} БР)!`);
+      addChat('Усиление!', `⭐ «${h.name}» ★${state.heroStars[h.key]} (+${brPlus} БР)!`);
     }
-    updateHUD(); renderInventory();
-    const details = document.getElementById('item-details');
-    if (item.qty <= 0) { if (details) details.innerHTML = '<h4>Герой перенесён в Персонажи и Строй!</h4>'; }
-    else selectItem(item);
-    saveGame(); return;
+    updateHUD(); renderInventory(); saveGame(); return;
   }
   if (item.id === 5) { const inp = document.getElementById('rename-input'); if (inp) inp.value = state.nickname; openModal('modal-rename'); return; }
   item.qty--;
-  if (item.id === 6) { state.stamina += 50; addChat('Рюкзак', `🔋 Карта энергии: +50⚡! Всего: ${state.stamina}`); }
-  if (item.id === 2) { state.br += 60; addChat('Рюкзак', '💎 Камень магии: +60 БР!'); }
-  if (item.id === 3) { gainExp(150); addChat('Рюкзак', '📜 Свиток опыта: +150 опыта!'); }
-  updateHUD(); renderInventory();
-  const details = document.getElementById('item-details');
-  if (item.qty <= 0) { if (details) details.innerHTML = '<h4>Предмет закончился</h4>'; }
-  else selectItem(item);
-  saveGame();
+  if (item.id === 6) { state.stamina += 50; addChat('Рюкзак', `🔋 +50⚡! Всего: ${state.stamina}`); }
+  if (item.id === 2) { state.br += 60; addChat('Рюкзак', '💎 +60 БР!'); }
+  if (item.id === 3) { gainExp(150); addChat('Рюкзак', '📜 +150 опыта!'); }
+  updateHUD(); renderInventory(); saveGame();
 }
 
 function confirmRename() {
@@ -481,15 +463,10 @@ function confirmRename() {
   card.qty--;
   const oldNick = state.nickname; state.nickname = newNick;
   closeModal('modal-rename');
-  addChat('Система', `🪪 Игрок ${oldNick} сменил никнейм на ${newNick}!`);
-  updateHUD(); renderInventory();
-  const details = document.getElementById('item-details');
-  if (card.qty <= 0) { if (details) details.innerHTML = '<h4>Карта использована</h4>'; }
-  else selectItem(card);
-  saveGame();
+  addChat('Система', `🪪 ${oldNick} → ${newNick}!`);
+  updateHUD(); renderInventory(); saveGame();
 }
 
-// ===== ВОЗВРАТ В ГОРОД (для карты и глав) =====
 function returnToCity() {
   state.currentLocation = 'magnolia';
   closeModal('modal-map');
