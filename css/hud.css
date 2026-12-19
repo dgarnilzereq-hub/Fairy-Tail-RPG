@@ -180,3 +180,149 @@
   .chat-box { width: 26vmin; }
   .chat-log { height: 9vmin; }
 }
+/* ===== ЭНЕРГИЯ ПОД АВАТАРОМ ===== */
+.energy-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4vmin;
+  margin-top: 0.6vmin;
+  padding-top: 0.6vmin;
+  border-top: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.energy-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.8vmin;
+}
+
+.energy-bar {
+  flex: 1;
+  height: 3.5vmin;
+  min-height: 18px;
+  background: #1a1a1a;
+  border: 2px solid #4ade80;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.35);
+}
+
+.energy-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #86efac);
+  transition: width 0.3s;
+}
+
+.energy-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8vmin;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 1px 1px 1px #000;
+}
+
+.energy-plus-btn {
+  width: 4vmin;
+  height: 4vmin;
+  min-width: 22px;
+  min-height: 22px;
+  background: linear-gradient(180deg, #fbbf24, #d97706);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 2.4vmin;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(251, 191, 36, 0.5);
+  flex-shrink: 0;
+}
+
+.energy-plus-btn:active {
+  transform: scale(0.9);
+}
+
+.energy-regen {
+  font-size: 1.7vmin;
+  color: #80f3ff;
+  font-weight: bold;
+  text-align: right;
+}
+
+/* ===== МОДАЛКА ПОКУПКИ ЭНЕРГИИ ===== */
+.energy-buy-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vmin;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid #6b4c26;
+  border-radius: 8px;
+  padding: 1.5vmin;
+  margin-bottom: 1.5vmin;
+}
+
+.energy-buy-current,
+.energy-buy-price,
+.energy-buy-count,
+.energy-buy-gain {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8vmin 0;
+  border-bottom: 1px dashed #4a3320;
+}
+
+.energy-buy-current:last-child,
+.energy-buy-price:last-child,
+.energy-buy-count:last-child,
+.energy-buy-gain:last-child {
+  border-bottom: none;
+}
+
+.energy-buy-label {
+  font-size: 2.2vmin;
+  color: #aaa;
+}
+
+.energy-buy-value {
+  font-size: 2.4vmin;
+  font-weight: bold;
+  color: #fff;
+}
+
+.energy-buy-value.gain {
+  color: #4ade80;
+  font-size: 2.8vmin;
+}
+
+.energy-buy-btn {
+  width: 100%;
+  padding: 1.5vmin;
+  font-size: 2.4vmin;
+  margin-top: 1vmin;
+}
+
+.energy-buy-warning {
+  text-align: center;
+  color: #ff5555;
+  font-size: 2vmin;
+  margin-top: 1vmin;
+  padding: 1vmin;
+  background: rgba(255, 0, 0, 0.1);
+  border: 1px solid #ff5555;
+  border-radius: 6px;
+}
+
+/* Адаптив для энергии */
+@media (orientation: portrait) {
+  .energy-bar { height: 4vmin; }
+  .energy-text { font-size: 2vmin; }
+  .energy-plus-btn { width: 4.5vmin; height: 4.5vmin; }
+}
