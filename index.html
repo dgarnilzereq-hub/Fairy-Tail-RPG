@@ -11,6 +11,7 @@
 <div id="viewport">
   <div id="world-track">
     <div id="street">
+
       <div class="entity npc npc-romeo" style="left: 260px; top: 34%;" onclick="addChat('Ромео', 'В Таверне листай страницы ◀ ▶, нанимай за эмблемы и торгуйся в Аукционе за золото!')">
         <span class="char-label">Ромео</span>
         <div class="sprite"><div class="sp-head"><div class="sp-hair"></div></div><div class="sp-torso"></div><div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div></div>
@@ -23,9 +24,9 @@
         <div class="shadow"></div>
       </div>
 
-      <!-- НОВЫЙ NPC: МИРА (ТАВЕРНА) -->
+      <!-- NPC МИРА (ТАВЕРНА) — открывается по клику -->
       <div class="entity npc npc-mira" style="left: 900px; top: 42%;" onclick="openModal('modal-tavern')">
-        <span class="quest-mark">!</span>
+        <span class="quest-mark" id="quest-mark-mira" style="display:none;">!</span>
         <span class="char-label">Мира (Таверна)</span>
         <div class="sprite"><div class="sp-head"><div class="sp-hair"></div></div><div class="sp-torso"></div><div class="sp-legs"><div class="sp-leg"></div><div class="sp-leg"></div></div></div>
         <div class="shadow"></div>
@@ -53,13 +54,14 @@
         </div>
         <div class="shadow"></div>
       </div>
+
     </div>
   </div>
 </div>
 
 <!-- HUD -->
 <div class="hud-layer">
-  
+
   <!-- НОВЫЙ ВЕРХНИЙ ПАНЕЛЬ (СТИЛЬ СКРИНШОТА) -->
   <div class="hud-top-new">
     <div class="hud-left-panel">
@@ -69,13 +71,13 @@
            <img src="img/hero.png" alt="Avatar" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
         </div>
       </div>
-      
+
       <div class="stats-column">
         <div class="stat-row-big">
           <span class="label-br">БР:</span>
           <span class="val-br" id="ui-br">100</span>
         </div>
-        
+
         <div class="nick-vip-row">
           <span class="nickname" id="ui-nick">Zeref</span>
           <button class="vip-btn" id="ui-vip-btn" onclick="openVipMenu()">VIP0</button>
@@ -130,6 +132,8 @@
       <div class="nav-btn" onclick="openModal('modal-char')"><span class="ico">🧙</span>Персонаж</div>
       <div class="nav-btn" onclick="openModal('modal-backpack')"><span class="ico">🎒</span>Рюкзак</div>
       <div class="nav-btn" onclick="openModal('modal-squad')"><span class="ico">✡️</span>Строй</div>
+      <div class="nav-btn" onclick="openWorldMap()"><span class="ico">🗺️</span>Карта</div>
+      <div class="nav-btn" onclick="openQuestList()"><span class="ico">📜</span>Задания<span class="nav-lock" id="quest-badge" style="display:none;">!</span></div>
       <div class="nav-btn" id="btn-nav-rank" onclick="openModal('modal-rank')"><span class="ico">🏅</span>Ранг<span class="nav-lock" id="lock-rank">🔒5</span></div>
       <div class="nav-btn" id="btn-nav-magic" onclick="openModal('modal-magic')"><span class="ico">✨</span>Магия<span class="nav-lock" id="lock-magic">🔒8</span></div>
       <div class="nav-btn" id="btn-nav-guild" onclick="openModal('modal-guild')"><span class="ico">🏰</span>Гильдия<span class="nav-lock" id="lock-guild">🔒6</span></div>
@@ -306,7 +310,51 @@
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО VIP -->
+<!-- ОКНО: КАРТА МИРА -->
+<div class="modal" id="modal-map">
+  <div class="win-box wide">
+    <div class="win-header"><h3>🗺️ Карта Фиоры</h3><button class="close-btn" onclick="closeModal('modal-map')">X</button></div>
+    <div class="map-container">
+      <div class="map-bg"><div class="map-label">FIORE</div></div>
+      <div id="map-content"></div>
+    </div>
+    <div class="map-settings-bar" id="map-settings"></div>
+    <div style="margin-top:6px; display:flex; gap:6px;">
+      <button class="btn-gold" onclick="openQuestList()">📜 Задания</button>
+      <button class="btn-silver" onclick="returnToCity()">🏠 Вернуться в Магнолию</button>
+    </div>
+  </div>
+</div>
+
+<!-- ОКНО: ЖУРНАЛ ЗАДАНИЙ -->
+<div class="modal" id="modal-quests">
+  <div class="win-box">
+    <div class="win-header"><h3>📜 Журнал заданий</h3><button class="close-btn" onclick="closeModal('modal-quests')">X</button></div>
+    <div class="scroll-body" id="quest-list-content" style="max-height:400px;"></div>
+  </div>
+</div>
+
+<!-- ОКНО: ГЛАВА (СЮЖЕТНЫЙ БОЙ) -->
+<div class="modal" id="modal-chapter">
+  <div class="win-box">
+    <div class="win-header"><h3 id="chapter-quest-title">Глава</h3><button class="close-btn" onclick="closeModal('modal-chapter')">X</button></div>
+    <div class="chapter-body">
+      <div class="chapter-story" id="chapter-story"></div>
+      <div class="chapter-target" id="chapter-target"></div>
+      <div class="chapter-rewards" id="chapter-rewards"></div>
+      <div class="chapter-enemies-row" id="chapter-enemies"></div>
+      <div class="chapter-actions">
+        <button class="btn-gold" onclick="startChapterBattle()">⚔️ Начать бой</button>
+        <button class="btn-silver" onclick="startBlitz(state.activeQuest)">⚡ Блиц (×5)</button>
+        <button class="btn-silver" onclick="blitzSpendAllEnergy()">⚡⚡ Вся энергия</button>
+        <button class="btn-silver" onclick="blitzAutoSell()">💰 Авто-продажа</button>
+        <button class="btn-red" onclick="returnToCity()">🏠 В город</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ОКНО: VIP -->
 <div class="modal" id="modal-vip">
   <div class="win-box" style="max-width:360px;">
     <div class="win-header"><h3>💎 VIP Привилегии</h3><button class="close-btn" onclick="closeModal('modal-vip')">X</button></div>
@@ -320,5 +368,6 @@
 <script src="features.js"></script>
 <script src="rank_magic.js"></script>
 <script src="vip.js"></script>
+<script src="quests.js"></script>
 </body>
 </html>
