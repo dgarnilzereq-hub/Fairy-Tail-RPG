@@ -369,5 +369,10 @@
 <script src="rank_magic.js"></script>
 <script src="vip.js"></script>
 <script src="quests.js"></script>
+<script>
+  window.onerror = function(msg, url, line) {
+    alert("Ошибка JS:\n" + msg + "\nФайл: " + url + "\nСтрока: " + line);
+  };
+</script>
 </body>
 </html>
