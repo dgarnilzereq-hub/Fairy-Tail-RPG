@@ -607,5 +607,10 @@
   <script src="rank_magic.js"></script>
   <script src="features.js"></script>
   <script src="core.js"></script>
+  <script>
+  window.onerror = function(msg, url, line) {
+    alert("Ошибка: " + msg + "\nФайл: " + url + "\nСтрока: " + line);
+  };
+</script>
 </body>
 </html>
