@@ -51,32 +51,54 @@
   </div>
 
   <!-- ВЕРХНЯЯ ПАНЕЛЬ HUD -->
-  <div class="hud-top">
-    <!-- Левая часть: аватар + статы -->
-    <div class="hud-left">
-      <div class="avatar-block">
-        <div class="lvl-badge" id="ui-lvl-circle">1</div>
-        <div class="avatar-frame">
-          <img id="ui-avatar" src="img/hero.png" alt="avatar" onerror="this.style.display='none'">
-        </div>
-      </div>
-      <div class="stats-block">
-        <div class="nick-row">
-          <span class="nickname" id="ui-nick">Zeref</span>
-          <button class="vip-btn" id="ui-vip-btn" onclick="openVipMenu()">VIP0</button>
-        </div>
-        <div class="br-row">
-          <span class="label-br">БР:</span>
-          <span class="val-br" id="ui-br">100</span>
-        </div>
-        <div class="res-row">
-          <span class="res-item">🪙 <b id="ui-gold">50</b></span>
-          <span class="res-item">⚪ <b id="ui-silver">500</b></span>
-          <span class="res-item">🛡️ <b id="ui-rep">0</b></span>
-          <span class="res-item">⭐ <b id="ui-honor">0</b></span>
-        </div>
+<div class="hud-top">
+  <!-- Левая часть: аватар + статы + энергия -->
+  <div class="hud-left">
+    <div class="avatar-block">
+      <div class="lvl-badge" id="ui-lvl-circle">1</div>
+      <div class="avatar-frame">
+        <img id="ui-avatar" src="img/hero.png" alt="avatar" onerror="this.style.display='none'">
       </div>
     </div>
+    <div class="stats-block">
+      <div class="nick-row">
+        <span class="nickname" id="ui-nick">Zeref</span>
+        <button class="vip-btn" id="ui-vip-btn" onclick="openVipMenu()">VIP0</button>
+      </div>
+      <div class="br-row">
+        <span class="label-br">БР:</span>
+        <span class="val-br" id="ui-br">100</span>
+      </div>
+      <div class="res-row">
+        <span class="res-item">🪙 <b id="ui-gold">50</b></span>
+        <span class="res-item">⚪ <b id="ui-silver">500</b></span>
+        <span class="res-item">🛡️ <b id="ui-rep">0</b></span>
+        <span class="res-item">⭐ <b id="ui-honor">0</b></span>
+      </div>
+      
+      <!-- ЭНЕРГИЯ (перенесена сюда) -->
+      <div class="energy-row">
+        <div class="energy-bar-wrap">
+          <div class="energy-bar">
+            <div class="energy-fill" id="ui-stam-fill" style="width:100%"></div>
+            <div class="energy-text" id="ui-stam-text">100 / 100</div>
+          </div>
+          <button class="energy-plus-btn" onclick="openEnergyBuyModal()">+</button>
+        </div>
+        <div class="energy-regen" id="ui-regen-text">⚡ Полная</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Правая часть: только цель уровня -->
+  <div class="hud-right">
+    <div class="goal-block">
+      <div class="goal-title">Цель уровня</div>
+      <div class="goal-text" id="next-unlock-text">Ур. 2: Таверна (Мира)</div>
+      <div class="goal-sub">Побед: <b id="quest-text">0</b></div>
+    </div>
+  </div>
+</div>
 
     <!-- Правая часть: энергия + цель -->
     <div class="hud-right">
@@ -415,6 +437,41 @@
     <div style="padding:6px; text-align:center;">
       <button class="btn-silver" id="btn-up-pent" onclick="upgradePentagram()">✡️ Улучшить пентаграмму</button>
       <span style="color:#ffd700; margin-left:10px;">Бонус: <b id="pent-bonus">+0%</b></span>
+    </div>
+  </div>
+</div>
+<!-- Покупка энергии -->
+<div class="modal" id="modal-energy-buy">
+  <div class="win-box">
+    <div class="win-header">
+      <h3>⚡ Покупка энергии</h3>
+      <button class="close-btn" onclick="closeModal('modal-energy-buy')">✕</button>
+    </div>
+    <div class="scroll-body">
+      <div class="energy-buy-info">
+        <div class="energy-buy-current">
+          <div class="energy-buy-label">Текущая энергия:</div>
+          <div class="energy-buy-value" id="energy-buy-current-val">100 / 100</div>
+        </div>
+        <div class="energy-buy-price">
+          <div class="energy-buy-label">Стоимость:</div>
+          <div class="energy-buy-value" id="energy-buy-price-val">20 🪙</div>
+        </div>
+        <div class="energy-buy-count">
+          <div class="energy-buy-label">Покупок совершено:</div>
+          <div class="energy-buy-value" id="energy-buy-count-val">0</div>
+        </div>
+        <div class="energy-buy-gain">
+          <div class="energy-buy-label">Получите:</div>
+          <div class="energy-buy-value gain">+10 ⚡</div>
+        </div>
+      </div>
+      <button class="btn-gold energy-buy-btn" onclick="confirmBuyEnergy()">
+        Купить энергию (<span id="energy-buy-btn-price">20</span> 🪙)
+      </button>
+      <div class="energy-buy-warning" id="energy-buy-warning" style="display:none;">
+        ⚠️ Недостаточно золота!
+      </div>
     </div>
   </div>
 </div>
