@@ -1,4 +1,5 @@
 const SAVE_V6 = 'magnolia_rpg_v6';
+energyBuyCount: 0,  // счётчик покупок энергии
 const MAX_LEVEL = 150;
 const AFK_CYCLE_SEC = 300;
 const AFK_MAX_EXP_SEC = 36 * 3600;
@@ -503,4 +504,60 @@ function returnToCity() {
   if (typeof blitzMode !== 'undefined' && blitzMode.active) finishBlitz();
   saveGame();
   addChat('Карта', '🏠 Вы вернулись в Магнолию.');
+}
+// ===== ПОКУПКА ЭНЕРГИИ =====
+function getEnergyBuyPrice(buyCount) {
+  // Фиксированные цены для первых покупок
+  const fixedPrices = [20, 40, 60, 100, 200, 300, 400];
+  if (buyCount < fixedPrices.length) return fixedPrices[buyCount];
+  
+  // Растущие цены
+  let price = 400;
+  let count = 6; // уже учтено 7 покупок (индексы 0-6)
+  
+  while (count < buyCount) {
+    if (count < 9) price += 200;        // 7-9: прирост +200
+    else if (count < 19) price += 400;  // 10-19: прирост +400
+    else if (count < 29) price += 600;  // 20-29: прирост +600
+    else price += 1000;                  // 30+: прирост +1000
+    count++;
+  }
+  return price;
+}
+
+function openEnergyBuyModal() {
+  const price = getEnergyBuyPrice(state.energyBuyCount || 0);
+  const currentVal = document.getElementById('energy-buy-current-val');
+  const priceVal = document.getElementById('energy-buy-price-val');
+  const countVal = document.getElementById('energy-buy-count-val');
+  const btnPrice = document.getElementById('energy-buy-btn-price');
+  const warning = document.getElementById('energy-buy-warning');
+  
+  if (currentVal) currentVal.textContent = `${state.stamina} / 100`;
+  if (priceVal) priceVal.textContent = `${price} 🪙`;
+  if (countVal) countVal.textContent = state.energyBuyCount || 0;
+  if (btnPrice) btnPrice.textContent = price;
+  if (warning) warning.style.display = 'none';
+  
+  openModal('modal-energy-buy');
+}
+
+function confirmBuyEnergy() {
+  const price = getEnergyBuyPrice(state.energyBuyCount || 0);
+  const warning = document.getElementById('energy-buy-warning');
+  
+  if (state.gold < price) {
+    if (warning) warning.style.display = 'block';
+    return;
+  }
+  
+  state.gold -= price;
+  state.stamina += 10;
+  state.energyBuyCount = (state.energyBuyCount || 0) + 1;
+  
+  addChat('Энергия', `⚡ Куплено +10 энергии за ${price} 🪙! (Всего покупок: ${state.energyBuyCount})`);
+  
+  closeModal('modal-energy-buy');
+  updateHUD();
+  saveGame();
 }
