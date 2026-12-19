@@ -1,8 +1,8 @@
 // =========================================================================
-// ОСНОВНЫЕ СИСТЕМЫ: ПЕРСОНАЖ, ТАВЕРНА, СТРОЙ, БОЙ (С МАГИЕЙ), РЮКЗАК, ИВЕНТЫ
+// ОСНОВНЫЕ СИСТЕМЫ: ПЕРСОНАЖ, ТАВЕРНА, СТРОЙ, БОЙ, РЮКЗАК, ИВЕНТЫ
 // =========================================================================
 
-// ===== ПЕРСОНАЖ (2 вкладки: Персонаж + Снаряжение) =====
+// ===== ПЕРСОНАЖ (СНАРЯЖЕНИЕ + МОИ ПЕРСОНАЖИ) =====
 let activeCharTab = 'gear';
 function switchCharTab(tab) {
   activeCharTab = tab;
@@ -12,6 +12,7 @@ function switchCharTab(tab) {
 }
 function renderChar() {
   document.getElementById('char-summary').textContent = `Ник: ${state.nickname} | Уровень: ${state.lvl}/150 | Опыт: ${state.exp}/${state.nextExp} | БР: ${state.br}`;
+  document.getElementById('roster-count').textContent = state.ownedHeroes.length;
   const box = document.getElementById('char-tab-content');
   if (activeCharTab === 'gear') {
     const list = [{ key: 'weapon', name: '⚔️ Меч Огня', bonus: 25 }, { key: 'armor', name: '🛡️ Плащ Гильдии', bonus: 20 }, { key: 'gem', name: '💎 Самоцвет Магии', bonus: 35 }];
@@ -165,7 +166,7 @@ function exchangeStones(type) {
   updateHUD(); saveGame(); renderTavern();
 }
 
-// ===== ПЕНТАГРАММА (СТРОЙ) =====
+// ===== ПЕНТАГРАММА (СТРОЙ 6) =====
 const pentSlotsLeft = [{ x: 34.8, y: 27, z: 1 }, { x: 76.3, y: 34, z: 2 }, { x: 81.5, y: 71, z: 5 }, { x: 43.1, y: 87.4, z: 6 }, { x: 14.3, y: 59, z: 3 }, { x: 50, y: 56, z: 4 }];
 const pentSlotsRight = pentSlotsLeft.map(s => ({ x: 100 - s.x, y: s.y, z: s.z }));
 function buildPentagramSVG(slots, colorOuter, colorCenter) {
@@ -276,7 +277,7 @@ function renderUnlocks() {
   }).join('');
 }
 
-// ===== БОЙ С ИНТЕГРАЦИЕЙ МАГИИ =====
+// ===== БОЙ =====
 let battle = { pHp: 0, pMax: 0, eHp: 0, eMax: 0, rage: 40, frozen: 0, active: false, busy: false };
 function selectStage(idx) {
   const st = battleStages[idx];
@@ -339,119 +340,34 @@ function spawnDmg(text, isRight) {
   document.getElementById('battle-field').appendChild(el);
   setTimeout(() => el.remove(), 850);
 }
-
-// ===== НОВАЯ ФУНКЦИЯ DO TURN С МАГИЕЙ =====
 function doTurn(isUlt) {
   if (!battle.active || battle.busy) return;
   const stage = battleStages[state.bossStage] || battleStages[0];
   battle.busy = true; updateBattleUI();
-
-  // 1. Читаем навыки центрального героя
-  const centerKey = state.squad[5];
-  const skills = (centerKey && typeof ensureHeroSkills === 'function') ? ensureHeroSkills(centerKey) : null;
-  
-  let spellBonus = 0;
-  let spellEffect = null; 
-  let spellName = '';
-  let spellIco = '';
-
-  // 2. Базовый урон отряда
   const activeCount = state.squad.filter((k, i) => k && state.lvl >= slotUnlockLvls[i]).length || 1;
-  const centerBonus = (state.lvl >= 20 && state.squad[5]) ? 1.25 : 1.0;
-  const pentBonus = 1 + (state.pentagramLvl - 1) * 0.08;
-  const tavernBonus = state.tavernBuffTurns > 0 ? 1.25 : 1.0;
+  const centerBonus = (state.lvl >= 20 && state.squad[5]) ? 1.25 : 1.0, pentBonus = 1 + (state.pentagramLvl - 1) * 0.08, tavernBonus = state.tavernBuffTurns > 0 ? 1.25 : 1.0;
   const base = Math.floor(state.br * (0.45 + activeCount * 0.08) * centerBonus * pentBonus * tavernBonus);
-
-  // 3. Применяем магию
-  if (isUlt) {
-    if (skills && skills.ult) {
-      const sp = SPELL_CATALOG.find(x => x.id === skills.ult.id);
-      if (sp) {
-        spellBonus += sp.base + (skills.ult.lv * 150);
-        spellName = sp.name;
-        spellIco = sp.ico;
-        if (sp.id === 'ultsky' || sp.id === 'ultroar') spellEffect = 'freeze'; 
-      }
-    }
-    if (spellBonus === 0) spellBonus = Math.floor(base * 1.1); 
-  } else {
-    let bestSlot = null;
-    ['r1', 'r2', 'r3'].forEach(key => {
-      if (skills && skills[key]) {
-        const sp = SPELL_CATALOG.find(x => x.id === skills[key].id);
-        if (sp && (!bestSlot || (sp.base + skills[key].lv * 40) > bestSlot.dmg)) {
-          bestSlot = { sp, lv: skills[key].lv, dmg: sp.base + skills[key].lv * 40, key };
-        }
-      }
-    });
-
-    if (bestSlot) {
-      spellBonus += bestSlot.dmg;
-      spellName = bestSlot.sp.name;
-      spellIco = bestSlot.sp.ico;
-      if (bestSlot.sp.id === 'icestorm' || bestSlot.sp.id === 'bolt') spellEffect = 'freeze';
-      if (bestSlot.sp.id === 'windblade' || bestSlot.sp.id === 'rockfist') spellEffect = 'stun';
-    }
-    spellBonus += Math.floor(base * (0.9 + Math.random() * 0.25));
-  }
-
-  const totalDmg = Math.floor(spellBonus);
-  battle.eHp -= totalDmg;
-
-  // 4. Визуализация
-  const bossBody = document.querySelector('#enemy-0 .bf-body');
-  const bossIco = stage.enemies[0].ico;
+  const dmg = isUlt ? Math.floor(base * 2.1) : Math.floor(base * (0.9 + Math.random() * 0.25));
+  battle.eHp -= dmg;
+  const bossBody = document.querySelector('#enemy-0 .bf-body'), bossIco = stage.enemies[0].ico;
+  if (isUlt) { battle.rage = 0; battle.frozen = 1; if (bossBody) bossBody.innerHTML = `${bossIco}<div class="frozen-ice">❄️</div>`; spawnDmg(`❄️ -${dmg}!`, true); }
+  else { battle.rage = Math.min(100, battle.rage + 35); spawnDmg(`-${dmg}`, true); }
   const atk = document.querySelector('.bfighter.ally');
   if (atk) { atk.classList.add('attacking'); setTimeout(() => atk.classList.remove('attacking'), 220); }
-
-  if (isUlt) {
-    battle.rage = 0;
-    spawnDmg(`${spellIco} -${totalDmg}!`, true);
-    addChat('Бой', `⚡ УЛЬТА «${spellName}» нанесла ${totalDmg} урона!`);
-  } else {
-    battle.rage = Math.min(100, battle.rage + 35);
-    spawnDmg(`-${totalDmg}`, true);
-    if (spellName) addChat('Бой', `✨ Навык «${spellName}» (+${spellBonus} урона к базе)`);
-    else addChat('Бой', `⚔️ Обычная атака отряда (-${totalDmg})`);
-  }
-
   updateBattleUI();
   if (battle.eHp <= 0) { finishBattle(true); return; }
-
   setTimeout(() => {
-    if (battle.frozen > 0) {
-      battle.frozen--;
-      if (bossBody) bossBody.innerHTML = bossIco;
-      document.getElementById('battle-log').textContent = `Враг заморожен и пропускает ход!`;
-    } else {
-      // Шанс оглушения при обычной атаке
-      let enemyMissed = false;
-      if (spellEffect === 'stun' && Math.random() < 0.15) {
-        enemyMissed = true;
-        document.getElementById('battle-log').textContent = `Враг оглушен и промахнулся!`;
-      }
-
-      if (!enemyMissed) {
-        const eDmg = Math.floor(stage.dmgMin + Math.random() * (stage.dmgMax - stage.dmgMin));
-        battle.pHp -= eDmg;
-        const enEl = document.getElementById('enemy-0');
-        if (enEl) { enEl.classList.add('attacking'); setTimeout(() => enEl.classList.remove('attacking'), 220); }
-        spawnDmg(`-${eDmg}`, false);
-        document.getElementById('battle-log').textContent = `Отряд нанёс ${totalDmg}! Враг ответил на ${eDmg}.`;
-      }
-      
-      // Применяем заморозку после хода врага (если не пропустил)
-      if (spellEffect === 'freeze' && !enemyMissed) {
-        battle.frozen = 1;
-        if (bossBody) bossBody.innerHTML = `${bossIco}<div class="frozen-ice">❄️</div>`;
-      }
+    if (battle.frozen > 0) { battle.frozen--; if (bossBody) bossBody.innerHTML = bossIco; document.getElementById('battle-log').textContent = `Навык нанёс ${dmg} и ЗАМОРОЗИЛ врага!`; }
+    else {
+      const eDmg = Math.floor(stage.dmgMin + Math.random() * (stage.dmgMax - stage.dmgMin));
+      battle.pHp -= eDmg;
+      const enEl = document.getElementById('enemy-0');
+      if (enEl) { enEl.classList.add('attacking'); setTimeout(() => enEl.classList.remove('attacking'), 220); }
+      spawnDmg(`-${eDmg}`, false); document.getElementById('battle-log').textContent = `Отряд нанёс ${dmg}! Враг ответил на ${eDmg}.`;
     }
-    battle.busy = false; 
-    if (battle.pHp <= 0) finishBattle(false); 
-    updateBattleUI();
+    battle.busy = false; if (battle.pHp <= 0) finishBattle(false); updateBattleUI();
   }, 360);
 }
-
 function instantWin() { if (!battle.active || battle.busy) return; battle.eHp = 0; updateBattleUI(); finishBattle(true); }
 function finishBattle(won) {
   const stage = battleStages[state.bossStage] || battleStages[0];
@@ -460,18 +376,8 @@ function finishBattle(won) {
   updateBattleUI();
   if (won) {
     state.silver += stage.silver; state.br += stage.br; state.questWins++; gainExp(stage.exp);
-    if (typeof ensureCharState === 'function') ensureCharState();
-    state.reputation = (state.reputation || 0) + 50;
-    state.elementEnergy = (state.elementEnergy || 0) + 30;
-    let dropMsg = '';
-    if (Math.random() < 0.25) {
-      const mk = ['storm', 'tear', 'heart', 'core'][Math.floor(Math.random() * 4)];
-      state.mats = state.mats || { storm: 0, tear: 0, heart: 0, core: 0 };
-      state.mats[mk] = (state.mats[mk] || 0) + 1;
-      dropMsg = ` 📦 +${(typeof PROMO_MATS !== 'undefined' ? PROMO_MATS[mk].name : mk)}`;
-    }
-    document.getElementById('battle-log').textContent = `ПОБЕДА! +${stage.silver} ⚪, +${stage.exp} опыта, +${stage.br} БР, +50 репутации, +30 стихий!`;
-    addChat('Бой', `Победа над «${stage.name}»: +${stage.silver} ⚪, +${stage.exp} опыта, +${stage.br} БР, +50 репутации, +30 ⚡ стихий.${dropMsg}`);
+    document.getElementById('battle-log').textContent = `ПОБЕДА! +${stage.silver} ⚪, +${stage.exp} опыта, +${stage.br} БР!`;
+    addChat('Бой', `Победа над «${stage.name}»: +${stage.silver} ⚪, +${stage.exp} опыта, +${stage.br} БР!`);
   } else document.getElementById('battle-log').textContent = 'Поражение... Прокачайте шмот или пентаграмму!';
   updateHUD(); saveGame();
 }
