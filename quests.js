@@ -20,6 +20,7 @@ const WORLD_LOCATIONS = [
 ];
 
 // ===== СЮЖЕТНЫЕ ЗАДАНИЯ =====
+// type: 'boss' (бой с боссом) | 'chapter' (глава с несколькими боями) | 'talk' (диалог)
 const QUEST_DB = [
   {
     id: 'q1', npc: 'Макаров', npcKey: 'makarov', reqLvl: 1,
@@ -81,6 +82,7 @@ function initQuests() {
   if (!state.settings) state.settings = { showPlayers: true, musicOn: false };
 }
 
+// Проверка и добавление новых заданий при достижении уровня
 function checkNewQuests() {
   initQuests();
   let added = [];
@@ -96,6 +98,7 @@ function checkNewQuests() {
     addChat('Задания', `📜 Новые задания: ${added.join(', ')}`);
   }
 }
+
 // Открыть карту мира
 function openWorldMap() {
   initQuests();
@@ -114,6 +117,7 @@ function openWorldMap() {
     </div>`;
   }).join('');
   
+  // Кнопки настроек
   document.getElementById('map-settings').innerHTML = `
     <label class="map-setting"><input type="checkbox" ${state.settings.showPlayers ? 'checked' : ''} onchange="toggleSetting('showPlayers', this.checked)"> 👥 Игроки</label>
     <label class="map-setting"><input type="checkbox" ${state.settings.musicOn ? 'checked' : ''} onchange="toggleSetting('musicOn', this.checked)"> 🎵 Музыка</label>
@@ -133,7 +137,8 @@ function travelTo(locId) {
   state.currentLocation = locId;
   saveGame();
   addChat('Карта', `🗺️ Вы прибыли в «${loc.name}»`);
-  openWorldMap();
+  openWorldMap(); // обновить
+  // Показать задания этой локации
   showLocationQuests(locId);
 }
 
@@ -147,14 +152,17 @@ function showLocationQuests(locId) {
     addChat('Задания', `В «${loc.name}» нет доступных заданий.`);
     return;
   }
+  // Открыть список заданий
   openQuestList();
 }
 
 function getNpcLocation(npcKey) {
+  // Привязка NPC к локациям
   const map = { makarov: 'magnolia', lucy: 'magnolia', mirajane: 'magnolia', erza: 'tower', laxus: 'forest', mavis: 'station' };
   return map[npcKey] || 'magnolia';
 }
 
+// Список всех заданий
 function openQuestList() {
   initQuests();
   const box = document.getElementById('quest-list-content');
@@ -197,6 +205,7 @@ function openQuestList() {
   openModal('modal-quests');
 }
 
+// Начать выполнение задания (переход к бою/главе)
 function startQuest(questId) {
   const q = state.quests.find(x => x.id === questId);
   if (!q) return;
@@ -205,6 +214,7 @@ function startQuest(questId) {
   saveGame();
   
   if (q.type === 'boss') {
+    // Найти этап боя по названию
     const stageIdx = battleStages.findIndex(s => s.name === q.target);
     if (stageIdx >= 0) {
       state.bossStage = stageIdx;
@@ -215,6 +225,8 @@ function startQuest(questId) {
     }
   }
 }
+
+// Открыть главу (бой с сюжетом)
 function openChapter(questId) {
   const q = state.quests.find(x => x.id === questId);
   if (!q) return;
@@ -229,6 +241,7 @@ function openChapter(questId) {
     ${q.rewards.mats ? ', материалы: ' + Object.entries(q.rewards.mats).map(([k,v]) => `${v}× ${PROMO_MATS[k]?.name || k}`).join(', ') : ''}
   `;
   
+  // Показать врагов
   const stage = battleStages[state.bossStage];
   document.getElementById('chapter-enemies').innerHTML = stage.enemies.map(e => 
     `<div class="chapter-enemy"><span style="font-size:24px;">${e.ico}</span><div>${e.name}</div></div>`
@@ -237,16 +250,19 @@ function openChapter(questId) {
   openModal('modal-chapter');
 }
 
+// Начать бой из главы
 function startChapterBattle() {
   closeModal('modal-chapter');
   openBattle();
 }
 
+// Завершить задание после победы (вызывается из finishBattle)
 function onQuestBossDefeated() {
   if (!state.activeQuest) return;
   const q = state.quests.find(x => x.id === state.activeQuest);
   if (!q) return;
 
+  // Проверяем, что победили именно целевого босса задания
   const stage = battleStages[state.bossStage];
   if (stage && q.target && stage.name !== q.target) return;
 
@@ -254,14 +270,17 @@ function onQuestBossDefeated() {
   state.activeQuest = null;
   saveGame();
   addChat('Задание', `✅ «${q.title}» выполнено! Откройте «Задания» и сдайте у ${q.npc}.`);
+  // Показать бейдж
   const badge = document.getElementById('quest-badge');
   if (badge) badge.style.display = 'inline';
 }
 
+// Сдать задание
 function completeQuest(questId) {
   const q = state.quests.find(x => x.id === questId);
   if (!q || q.status !== 'ready') return;
   
+  // Выдать награды
   gainExp(q.rewards.exp);
   state.silver += q.rewards.silver;
   state.elementEnergy = (state.elementEnergy || 0) + q.rewards.elementEnergy;
@@ -273,9 +292,11 @@ function completeQuest(questId) {
     addChat('Титул', `🏆 Получен титул: ${q.rewards.title}!`);
   }
   
+  // Переместить в выполненные
   state.quests = state.quests.filter(x => x.id !== questId);
   state.completedQuests.push(questId);
   
+  // Добавить следующее задание если есть
   if (q.nextQuest) {
     const next = QUEST_DB.find(x => x.id === q.nextQuest);
     if (next && state.lvl >= next.reqLvl) {
@@ -311,6 +332,7 @@ function runBlitzBattle() {
   }
   blitzMode.count++;
   openBattle();
+  // После боя автоматически запустится следующий через finishBattle
 }
 
 function onBlitzBattleWon() {
@@ -343,6 +365,7 @@ function blitzSpendAllEnergy() {
 }
 
 function blitzAutoSell() {
+  // Автопродажа "добычи" — конвертируем часть серебра в золото (упрощённо)
   const sellAmount = Math.floor(state.silver * 0.1);
   if (sellAmount < 100) return alert('Нечего продавать (нужно минимум 1000 ⚪)!');
   state.silver -= sellAmount;
