@@ -1,0 +1,182 @@
+/* ============================================================
+   HUD — ВЕРХНЯЯ И НИЖНЯЯ ПАНЕЛИ (стиль FT Revival)
+   Все размеры в vmin — масштабируется под любой экран
+   ============================================================ */
+
+/* ===== ОБЩИЕ ПРАВИЛА ПАНЕЛЕЙ ===== */
+.hud-top, .hud-bottom {
+  position: fixed;
+  left: 0; right: 0;
+  display: flex;
+  gap: 1vmin;
+  z-index: 25;
+  pointer-events: none;          /* тап проходит сквозь пустые зоны к миру */
+  padding: 0 max(1vmin, env(safe-area-inset-left)) 0 max(1vmin, env(safe-area-inset-right));
+}
+.hud-top > *, .hud-bottom > * { pointer-events: auto; }
+
+.hud-top    { top: max(1vmin, env(safe-area-inset-top));    align-items: flex-start; justify-content: space-between; }
+.hud-bottom { bottom: max(1vmin, env(safe-area-inset-bottom)); align-items: flex-end; justify-content: space-between; }
+
+/* ===== ЛЕВЫЙ БЛОК: АВATAR + СТАТЫ ===== */
+.hud-left {
+  display: flex;
+  align-items: center;
+  gap: 1.2vmin;
+  background: linear-gradient(135deg, rgba(28,16,7,0.95), rgba(12,7,3,0.92));
+  border: 2px solid #d4af37;
+  border-radius: 14px;
+  padding: 1vmin 1.6vmin;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.7), inset 0 0 12px rgba(212,175,55,0.12);
+}
+
+.avatar-block { position: relative; width: 11vmin; height: 11vmin; flex-shrink: 0; }
+.avatar-frame {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  border: 2px solid #ffcc00;
+  background: radial-gradient(circle, #a83c2b, #2a0d08);
+  overflow: hidden;
+  box-shadow: 0 0 8px rgba(255,204,0,0.4);
+}
+.avatar-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lvl-badge {
+  position: absolute; top: -1.5vmin; left: -1.5vmin;
+  min-width: 4.5vmin; height: 4.5vmin; padding: 0 0.6vmin;
+  background: #141414; border: 2px solid #ffd700; border-radius: 50%;
+  color: #ffd700; font-weight: 900; font-size: 2.4vmin;
+  display: flex; align-items: center; justify-content: center; z-index: 2;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.stats-block { display: flex; flex-direction: column; gap: 0.4vmin; min-width: 0; }
+.nick-row { display: flex; align-items: center; gap: 1vmin; }
+.nickname { color: #e28cff; font-weight: bold; font-size: 2.6vmin; text-shadow: 1px 1px 1px #000; }
+.vip-btn {
+  background: linear-gradient(180deg, #555, #333);
+  border: 1px solid #999; color: #ddd;
+  font-weight: 900; font-size: 1.9vmin;
+  padding: 0.2vmin 1vmin; border-radius: 4px; cursor: pointer;
+}
+.vip-btn:active { transform: scale(0.95); }
+
+.br-row { display: flex; align-items: baseline; gap: 0.6vmin; }
+.label-br { color: #ff9933; font-weight: 900; font-size: 2.6vmin; text-shadow: 1px 1px 0 #000; }
+.val-br   { color: #fff;    font-weight: 900; font-size: 3.2vmin; text-shadow: 1px 1px 2px #000; }
+
+.res-row { display: flex; gap: 1.4vmin; font-size: 2.1vmin; color: #ddd; flex-wrap: wrap; }
+.res-item b { color: #fff; }
+
+/* ===== ПРАВЫЙ БЛОК: ЭНЕРГИЯ + ЦЕЛЬ ===== */
+.hud-right { display: flex; flex-direction: column; gap: 1vmin; align-items: flex-end; }
+
+.energy-block { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4vmin; }
+.energy-bar {
+  width: 30vmin; height: 4.5vmin;
+  background: #1a1a1a; border: 2px solid #4ade80; border-radius: 10px;
+  overflow: hidden; position: relative;
+  box-shadow: 0 0 8px rgba(74,222,128,0.35);
+}
+.energy-fill {
+  height: 100%; width: 100%;
+  background: linear-gradient(90deg, #22c55e, #86efac);
+  transition: width 0.3s;
+}
+.energy-text {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.2vmin; font-weight: bold; color: #fff; text-shadow: 1px 1px 1px #000;
+}
+.energy-regen { font-size: 1.9vmin; color: #80f3ff; font-weight: bold; }
+
+.goal-block {
+  background: rgba(15,15,20,0.85);
+  border: 1px solid #b8860b; border-radius: 8px;
+  padding: 1vmin 1.4vmin; max-width: 34vmin;
+  font-size: 2.1vmin; line-height: 1.35;
+}
+.goal-title { color: #ffd700; font-weight: 900; font-size: 2.4vmin; margin-bottom: 0.3vmin; }
+.goal-text  { color: #ff9f43; }
+.goal-sub   { color: #aaa; margin-top: 0.3vmin; }
+
+/* ===== НИЖНЯЯ ПАНЕЛЬ: ЧАТ ===== */
+.chat-box {
+  width: 32vmin; min-width: 130px;
+  background: rgba(8,8,14,0.85);
+  border: 1px solid #666; border-radius: 8px;
+  padding: 0.8vmin;
+  display: flex; flex-direction: column; gap: 0.5vmin;
+}
+.chat-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 2.1vmin; color: #ffd700; cursor: pointer;
+}
+.chat-log {
+  height: 12vmin; overflow-y: auto;
+  font-size: 2vmin; line-height: 1.35; color: #ddd;
+}
+.chat-input-row { display: flex; gap: 0.5vmin; }
+.chat-input-row input {
+  flex: 1; min-width: 0;
+  background: rgba(0,0,0,0.6); border: 1px solid #555; color: #fff;
+  padding: 0.6vmin 1vmin; font-size: 2vmin; border-radius: 4px;
+}
+.chat-input-row button {
+  background: #8b5a2b; color: #fff; border: 1px solid #d4af37;
+  border-radius: 4px; padding: 0.6vmin 1.2vmin; font-size: 2vmin; cursor: pointer;
+}
+.chat-box.collapsed .chat-log,
+.chat-box.collapsed .chat-input-row { display: none; }
+
+/* ===== НИЖНЯЯ ПАНЕЛЬ: КНОПКИ НАВИГАЦИИ ===== */
+.nav-icons {
+  display: flex; flex-wrap: wrap; gap: 0.8vmin;
+  justify-content: center; align-content: flex-end;
+  flex: 1; max-width: 70vmin;
+}
+.nav-btn {
+  width: 9vmin; min-width: 46px; height: 8vmin; min-height: 42px;
+  background: linear-gradient(180deg, #5c3e24, #2b1b0d);
+  border: 1px solid #d4af37; border-radius: 8px;
+  color: #ffe4a1; font-size: 1.9vmin; font-weight: bold;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.3vmin; cursor: pointer; position: relative;
+}
+.nav-btn .ico { font-size: 3.4vmin; line-height: 1; }
+.nav-btn:active { transform: scale(0.92); }
+.nav-btn.battle-btn {
+  background: linear-gradient(180deg, #a62626, #4a0e0e);
+  border-color: #ff6666; color: #fff;
+}
+.nav-btn.afk-active {
+  background: linear-gradient(180deg, #10668c, #082f49);
+  border-color: #00e5ff; color: #80f3ff;
+  box-shadow: 0 0 10px rgba(0,229,255,0.7);
+}
+.nav-btn.locked { opacity: 0.5; filter: grayscale(0.7); }
+.nav-badge {
+  position: absolute; top: 0.5vmin; right: 0.8vmin;
+  background: #dc2626; color: #fff; font-size: 1.8vmin;
+  width: 3vmin; height: 3vmin; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  animation: bounce 1s infinite alternate;
+}
+.nav-lock { position: absolute; top: 0.4vmin; right: 0.6vmin; font-size: 1.7vmin; color: #ff8888; }
+
+/* ===== АДАПТИВ ПОД ОРИЕНТАЦИЮ ===== */
+/* Портрет: панели компактнее, чат свёрнут в угол */
+@media (orientation: portrait) {
+  .hud-left  { padding: 0.8vmin 1.2vmin; }
+  .avatar-block { width: 13vmin; height: 13vmin; }
+  .energy-bar { width: 34vmin; }
+  .goal-block { max-width: 40vmin; }
+  .nav-btn { width: 11vmin; min-width: 44px; }
+}
+/* Ландшафт на маленьком телефоне: всё плотнее */
+@media (orientation: landscape) and (max-height: 480px) {
+  .avatar-block { width: 9vmin; height: 9vmin; }
+  .nav-btn { width: 7vmin; height: 6.5vmin; font-size: 1.6vmin; }
+  .nav-btn .ico { font-size: 2.6vmin; }
+  .chat-box { width: 26vmin; }
+  .chat-log { height: 9vmin; }
+}
