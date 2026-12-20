@@ -1,0 +1,233 @@
+/* ============================================================
+   МИР — город, NPC, ходьба, маркер тапа, АФК-бейдж
+   ============================================================ */
+
+/* ===== МИР И КАМЕРА ===== */
+#world-track {
+  position: absolute;
+  top: 0; left: 0;
+  width: 2200px; height: 100%;
+  background:
+    url('img/bg-town.jpg') no-repeat center center / cover,
+    linear-gradient(180deg, #5293c4 0%, #99d3ee 40%, #6d737d 40%, #b7bec7 68%, #8f96a0 100%);
+  will-change: transform;
+}
+
+#street {
+  position: absolute;
+  top: 42%; left: 0;
+  width: 100%; height: 58%;
+  background: transparent;
+}
+
+/* ===== ПЕРСОНАЖИ (общие стили) ===== */
+.entity {
+  position: absolute;
+  width: 54px; height: 82px;
+  transform: translate(-50%, -100%);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end;
+}
+
+#player { pointer-events: none; z-index: 15; }
+
+.npc {
+  cursor: pointer;
+  z-index: 10;
+  transition: transform 0.15s;
+}
+.npc:hover { transform: translate(-50%, -100%) scale(1.08); }
+.npc:active { transform: translate(-50%, -100%) scale(0.95); }
+
+/* ===== ПОДПИСИ НАД ПЕРСОНАЖАМИ ===== */
+.char-label {
+  position: absolute;
+  top: -32px; left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-align: center;
+  text-shadow: 1px 1px 2px #000, -1px -1px 2px #000, 0 0 4px rgba(0,0,0,0.8);
+  pointer-events: none;
+}
+.char-label .title {
+  color: #ffd700;
+  font-size: 11px;
+  display: block;
+  font-weight: bold;
+}
+.char-label .name {
+  color: #e28cff;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+/* У NPC подпись зелёная */
+.npc .char-label {
+  top: -22px;
+}
+.npc .char-label .title {
+  color: #5aff89;
+  font-size: 12px;
+}
+
+/* Маркер задания над NPC */
+.quest-mark {
+  position: absolute;
+  top: -54px;
+  font-size: 26px;
+  font-weight: 900;
+  color: #ffd700;
+  text-shadow: 0 2px 4px #000, 0 0 8px rgba(255,215,0,0.6);
+  animation: bounce 1s infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-7px); }
+}
+
+/* ===== СПРАЙТЫ ===== */
+.sprite {
+  position: relative;
+  width: 72px; height: 96px;
+  transition: transform 0.1s;
+  animation: idle 1.4s ease-in-out infinite;
+}
+
+.walking .sprite {
+  animation: walk 0.28s linear infinite;
+}
+
+.is-afk .sprite {
+  filter: drop-shadow(0 0 10px #00e5ff);
+  opacity: 0.92;
+}
+
+@keyframes idle {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2px); }
+}
+@keyframes walk {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-4px) rotate(3deg); }
+}
+
+/* Части спрайта */
+.sp-head {
+  width: 24px; height: 24px;
+  background: #ffd4b3;
+  border: 2px solid #2b1d14;
+  border-radius: 50%;
+  margin: 0 auto;
+  position: relative;
+}
+.sp-hair {
+  position: absolute;
+  top: -5px; left: -3px; right: -3px;
+  height: 15px;
+  background: #5c3317;
+  border-radius: 10px 10px 2px 2px;
+  border: 1px solid #2b1d14;
+}
+.sp-torso {
+  width: 26px; height: 22px;
+  background: #2d2d34;
+  border: 2px solid #111;
+  border-radius: 4px;
+  margin: 0 auto;
+}
+.sp-legs {
+  width: 22px; height: 16px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+}
+.sp-leg {
+  width: 8px; height: 100%;
+  background: #8f623c;
+  border: 1px solid #222;
+  border-radius: 0 0 3px 3px;
+}
+
+/* Тень под персонажем */
+.shadow {
+  width: 34px; height: 8px;
+  background: rgba(0,0,0,0.4);
+  border-radius: 50%;
+  margin-top: -3px;
+}
+
+/* ===== ЦВЕТА NPC ===== */
+.npc-makarov .sp-hair  { background: #ddd; }
+.npc-makarov .sp-torso { background: #d97724; }
+
+.npc-lucy .sp-hair  { background: #f2d049; }
+.npc-lucy .sp-torso { background: #3b7dd8; }
+
+.npc-mira .sp-hair  { background: #f5f5f5; }
+.npc-mira .sp-torso { background: #6b21a8; }
+
+.npc-romeo .sp-torso { background: #2e8b57; }
+
+/* ===== АФК-БЕЙДЖ ===== */
+.afk-badge {
+  display: none;
+  position: absolute;
+  top: -54px; left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 40, 70, 0.92);
+  border: 1px solid #00e5ff;
+  color: #80f3ff;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+  animation: floatPet 1.2s ease-in-out infinite alternate;
+}
+.is-afk .afk-badge { display: block; }
+
+@keyframes floatPet {
+  from { transform: translate(-50%, 0); }
+  to   { transform: translate(-50%, -7px); }
+}
+
+/* ===== ПИТОМЕЦ (кот Хэппи) ===== */
+.pet-happy {
+  position: absolute;
+  left: -26px; top: 8px;
+  width: 20px; height: 20px;
+  background: #3aa0e8;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center; justify-content: center;
+  font-size: 10px;
+  animation: floatPet 1.2s ease-in-out infinite alternate;
+}
+
+/* ===== МАРКЕР ТАПА ===== */
+.tap-marker {
+  position: absolute;
+  width: 24px; height: 12px;
+  border: 2px solid #00ffcc;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: ping 0.45s ease-out forwards;
+  z-index: 6;
+}
+
+@keyframes ping {
+  from { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+  to   { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+}
+
+/* ===== АДАПТИВ ===== */
+@media (max-width: 660px) {
+  .char-label .title { font-size: 10px; }
+  .char-label .name  { font-size: 11px; }
+  .npc .char-label .title { font-size: 10px; }
+  .quest-mark { font-size: 22px; top: -48px; }
+}
