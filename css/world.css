@@ -11,13 +11,16 @@
     url('img/bg-town.jpg') no-repeat center center / cover,
     linear-gradient(180deg, #5293c4 0%, #99d3ee 40%, #6d737d 40%, #b7bec7 68%, #8f96a0 100%);
   will-change: transform;
+  z-index: 1;
 }
 
 #street {
   position: absolute;
-  top: 42%; left: 0;
-  width: 100%; height: 58%;
+  top: 40%; left: 0;
+  width: 100%; height: 60%;
   background: transparent;
+  z-index: 5;
+  cursor: crosshair;
 }
 
 /* ===== ПЕРСОНАЖИ (общие стили) ===== */
@@ -27,13 +30,14 @@
   transform: translate(-50%, -100%);
   display: flex; flex-direction: column;
   align-items: center; justify-content: flex-end;
+  z-index: 10;
 }
 
 #player { pointer-events: none; z-index: 15; }
 
 .npc {
   cursor: pointer;
-  z-index: 10;
+  z-index: 20;
   transition: transform 0.15s;
 }
 .npc:hover { transform: translate(-50%, -100%) scale(1.08); }
@@ -210,18 +214,18 @@
 /* ===== МАРКЕР ТАПА ===== */
 .tap-marker {
   position: absolute;
-  width: 24px; height: 12px;
+  width: 28px; height: 18px;
   border: 2px solid #00ffcc;
   border-radius: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
   animation: ping 0.45s ease-out forwards;
-  z-index: 6;
+  z-index: 100;
 }
 
 @keyframes ping {
   from { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
-  to   { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+  to   { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
 }
 
 /* ===== АДАПТИВ ===== */
