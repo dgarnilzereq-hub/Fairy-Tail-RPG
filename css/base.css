@@ -77,3 +77,41 @@ html, body {
 @media (orientation: landscape) and (max-height: 500px) {
   html, body { font-size: clamp(9px, 1.4vmin, 12px); }
 }
+/* === ГАРАНТИРОВАННЫЙ ФИКС МИРА И ХОДЬБЫ === */
+#world-track {
+  position: absolute !important;
+  top: 0 !important; left: 0 !important;
+  width: 2200px !important; height: 100% !important;
+  background: url('img/bg-town.jpg') no-repeat center center / cover, #222 !important;
+  z-index: 1 !important;
+}
+
+#street {
+  position: absolute !important;
+  top: 40% !important; left: 0 !important;
+  width: 100% !important; height: 60% !important;
+  z-index: 5 !important; /* Важно: поднимает землю над фоном */
+  cursor: crosshair !important; /* Показывает, что можно кликать */
+}
+
+/* Персонаж и NPC */
+.entity { position: absolute !important; z-index: 10 !important; }
+#player { z-index: 15 !important; pointer-events: none !important; } /* Клики сквозь игрока */
+.npc { cursor: pointer !important; z-index: 20 !important; }
+
+/* Маркер клика (зеленый кружок) */
+.tap-marker {
+  position: absolute !important;
+  width: 30px !important; height: 30px !important;
+  border: 2px solid #00ffcc !important;
+  border-radius: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  pointer-events: none !important;
+  z-index: 100 !important;
+  animation: pingFix 0.5s ease-out forwards !important;
+}
+
+@keyframes pingFix {
+  0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
+}
