@@ -1,0 +1,369 @@
+/* ============================================================
+   БОЙ — арена, бойцы, HP, кнопки
+   ============================================================ */
+
+/* ===== МОДАЛКА БОЯ ===== */
+.modal#modal-battle {
+  padding: 0;
+}
+
+.battle-arena {
+  width: 100%;
+  height: 100%;
+  background:
+    url('img/bg-battle.jpg') no-repeat center center / cover,
+    radial-gradient(circle at center, #3b1c47, #120918);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.battle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1vmin 2vmin;
+  background: rgba(0, 0, 0, 0.7);
+  border-bottom: 2px solid #d4af37;
+}
+
+.battle-header h3 {
+  margin: 0;
+  color: #ffd700;
+  font-size: 2.4vmin;
+  text-shadow: 1px 1px 2px #000;
+}
+
+/* ===== ЭТАПЫ (ЧИПЫ) ===== */
+.stage-bar {
+  display: flex;
+  gap: 0.6vmin;
+  padding: 0.8vmin 1vmin;
+  overflow-x: auto;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.stage-chip {
+  background: #1b1410;
+  border: 1px solid #6b4c26;
+  color: #ddd;
+  border-radius: 5px;
+  padding: 0.5vmin 1vmin;
+  font-size: 1.8vmin;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.stage-chip.active {
+  border-color: #ffd700;
+  background: #593b14;
+  color: #ffd700;
+  font-weight: bold;
+}
+
+.stage-chip.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ===== ПОЛОСКИ HP КОМАНД ===== */
+.battle-bars {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5vmin;
+  padding: 0.8vmin 1.5vmin;
+}
+
+.team-hp-wrap {
+  flex: 1;
+  background: #222;
+  border: 2px solid #b8860b;
+  border-radius: 8px;
+  height: 3.5vmin;
+  position: relative;
+  overflow: hidden;
+}
+
+.team-hp-fill {
+  height: 100%;
+  transition: width 0.25s;
+}
+
+.hp-left {
+  background: linear-gradient(90deg, #b32424, #ff5533);
+}
+
+.hp-right {
+  background: linear-gradient(90deg, #247bb3, #33ccff);
+}
+
+.team-hp-text {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  line-height: 3.5vmin;
+  font-weight: bold;
+  text-shadow: 1px 1px #000;
+  font-size: 1.8vmin;
+  color: #fff;
+}
+
+/* ===== ПОЛОСКА МАГИИ + ЛОГ ===== */
+.battle-subbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5vmin;
+  padding: 0.5vmin 1.5vmin;
+}
+
+.rage-wrap {
+  width: 28vmin;
+  background: #1a1a1a;
+  border: 1px solid #00ccff;
+  border-radius: 10px;
+  height: 2.2vmin;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.rage-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0077ff, #00ffff);
+  width: 0%;
+  transition: width 0.3s;
+}
+
+.rage-text {
+  position: absolute;
+  inset: 0;
+  font-size: 1.5vmin;
+  text-align: center;
+  line-height: 2.2vmin;
+  font-weight: bold;
+  text-shadow: 1px 1px #000;
+  color: #fff;
+}
+
+#battle-log {
+  font-size: 1.8vmin;
+  color: #ffeb99;
+  text-align: right;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 1px 1px 2px #000;
+}
+
+/* ===== ПОЛЕ БОЯ ===== */
+.battle-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  flex: 1;
+  gap: 1.5vmin;
+  position: relative;
+  min-height: 30vmin;
+  padding: 1vmin;
+}
+
+.team-zone {
+  flex: 1;
+  position: relative;
+}
+
+.battle-pentagram-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.battle-happy {
+  position: absolute;
+  left: 2%;
+  bottom: 12%;
+  width: 4vmin;
+  height: 4vmin;
+  background: #3aa0e8;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2vmin;
+  box-shadow: 0 0 10px #55ccff;
+  animation: floatPet 1s ease-in-out infinite alternate;
+  z-index: 8;
+}
+
+/* ===== БОЙЦЫ ===== */
+.bfighter {
+  position: absolute;
+  width: 7vmin;
+  height: 8vmin;
+  transform: translate(-50%, -82%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transition: transform 0.2s, opacity 0.3s;
+}
+
+.bf-tag {
+  position: absolute;
+  top: -2.5vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+}
+
+.bf-name {
+  font-size: 1.4vmin;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 1px 1px 2px #000, -1px -1px 2px #000;
+  display: block;
+}
+
+.bf-hp {
+  width: 5vmin;
+  height: 0.6vmin;
+  background: #300;
+  border: 1px solid #000;
+  margin: 0.2vmin auto 0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bf-hp-in {
+  height: 100%;
+  background: #ff3b3b;
+  width: 100%;
+  transition: width 0.25s;
+}
+
+.bf-body {
+  width: 5vmin;
+  height: 6vmin;
+  border-radius: 7px;
+  border: 2px solid #ffd700;
+  background: linear-gradient(180deg, #9e3124, #401712);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4vmin;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.6);
+  position: relative;
+  overflow: hidden;
+}
+
+.bf-body img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bfighter.center-hero .bf-body {
+  border-color: #00ffff;
+  box-shadow: 0 0 12px #00ffff;
+}
+
+.bfighter.enemy .bf-body {
+  background: linear-gradient(180deg, #4b316e, #1d122b);
+  border-color: #ff5555;
+}
+
+.bfighter.attacking {
+  transform: translate(-20%, -82%) scale(1.15);
+}
+
+.bfighter.enemy.attacking {
+  transform: translate(-80%, -82%) scale(1.15);
+}
+
+.frozen-ice {
+  position: absolute;
+  inset: -0.8vmin;
+  background: rgba(110, 225, 255, 0.62);
+  border: 2px solid #d4f8ff;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2vmin;
+  box-shadow: 0 0 14px #55ddff;
+  z-index: 9;
+}
+
+/* ===== УРОН (ВСПЛЫВАЮЩИЙ) ===== */
+.dmg-float {
+  position: absolute;
+  font-size: 2.4vmin;
+  font-weight: 900;
+  color: #ffeb3b;
+  text-shadow: 0 2px 4px #000, -1px -1px 0 #900;
+  pointer-events: none;
+  animation: floatUp 0.85s ease-out forwards;
+  z-index: 30;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0) scale(0.8); opacity: 1; }
+  to   { transform: translateY(-6vmin) scale(1.2); opacity: 0; }
+}
+
+/* ===== КНОПКИ БОЯ ===== */
+.battle-controls {
+  display: flex;
+  justify-content: center;
+  gap: 1.2vmin;
+  flex-wrap: wrap;
+  padding: 1.5vmin;
+  background: rgba(0, 0, 0, 0.7);
+  border-top: 2px solid #d4af37;
+}
+
+.btn-action {
+  padding: 1.2vmin 2vmin;
+  border: 2px solid #ffd700;
+  border-radius: 6px;
+  background: #8b2222;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 2vmin;
+  text-shadow: 1px 1px 2px #000;
+}
+
+.btn-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-action:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* ===== АДАПТИВ ===== */
+@media (orientation: portrait) {
+  .battle-field { min-height: 35vmin; }
+  .bfighter { width: 8vmin; height: 9vmin; }
+  .bf-body { width: 6vmin; height: 7vmin; font-size: 2.8vmin; }
+  .btn-action { padding: 1.5vmin 2.5vmin; font-size: 2.2vmin; }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .battle-field { min-height: 25vmin; }
+  .bfighter { width: 6vmin; height: 7vmin; }
+  .bf-body { width: 4.5vmin; height: 5.5vmin; font-size: 2vmin; }
+  .btn-action { padding: 0.8vmin 1.5vmin; font-size: 1.8vmin; }
+}
