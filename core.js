@@ -1,5 +1,4 @@
 const SAVE_V6 = 'magnolia_rpg_v6';
-energyBuyCount: 0,  // счётчик покупок энергии
 const MAX_LEVEL = 150;
 const AFK_CYCLE_SEC = 300;
 const AFK_MAX_EXP_SEC = 36 * 3600;
@@ -74,6 +73,7 @@ function createAuctionState(heroObj) {
 }
 
 const defaultState = {
+  energyBuyCount: 0,  // счётчик покупок энергии
   nickname: 'Zeref', lvl: 1, exp: 0, nextExp: calcNextExp(1),
   gold: 50, silver: 500, br: 100, stamina: 100, lastEnergyAt: Date.now(),
   afkSeconds: 0, afkExp: 0, questWins: 0, dailyDone: false,
